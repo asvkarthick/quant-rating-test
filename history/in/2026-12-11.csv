@@ -1,0 +1,138 @@
+ticker,quant_score,quant_rating,value_grade,growth_grade,profitability_grade,momentum_grade,revisions_grade
+HDFCBANK.NS,2.71,Hold,C,B,C-,B,D+
+ICICIBANK.NS,3.84,Buy,C-,B-,C+,A,C-
+SBIN.NS,3.49,Hold,B+,D+,C-,B+,A+
+KOTAKBANK.NS,4.25,Buy,C-,B-,C,A,B
+AXISBANK.NS,4.37,Buy,C+,B+,B-,A-,C+
+BAJFINANCE.NS,3.49,Hold,D-,A-,B+,B,C+
+BAJAJFINSV.NS,2.56,Hold,B-,B-,B,C,D
+INDUSINDBK.NS,2.81,Hold,B,NA,D,B,NA
+SBILIFE.NS,1.16,Strong Sell,D,C-,F,C-,D+
+HDFCLIFE.NS,1.2,Strong Sell,D+,D+,F,C-,D+
+ICICIPRULI.NS,2.29,Sell,B-,D+,D,NA,B+
+ICICIGI.NS,1.55,Sell,C,C,C,D+,C-
+SHRIRAMFIN.NS,3.11,Hold,C+,C+,B+,D+,B-
+CHOLAFIN.NS,4.19,Buy,D+,A,A-,C+,B
+PFC.NS,1.67,Sell,A-,D-,A,D,F
+RECLTD.NS,1.49,Strong Sell,B+,F,A-,D-,D-
+BANKBARODA.NS,4.2,Buy,A,C+,C-,A-,B-
+PNB.NS,3.49,Hold,A-,D,B,A+,A+
+CANBK.NS,3.49,Hold,A+,F,B-,C+,A
+MUTHOOTFIN.NS,3.49,Hold,B,B,A+,F,B+
+LICI.NS,2.4,Sell,A,C-,D+,C,C
+JIOFIN.NS,2.33,Sell,D,A-,B-,F,B-
+HDFCAMC.NS,2.15,Sell,D-,C,A+,B-,D
+IDFCFIRSTB.NS,3.49,Hold,B-,A+,D-,B-,A-
+FEDERALBNK.NS,4.34,Buy,C+,B+,C,B-,A-
+AUBANK.NS,2.26,Sell,C-,A+,C+,D+,C
+TCS.NS,3.84,Buy,B+,C-,A,B-,C-
+INFY.NS,1.73,Sell,C-,F,B+,C+,D
+HCLTECH.NS,3.49,Hold,D,D+,B-,B+,A+
+WIPRO.NS,2.69,Hold,A+,D,D+,C,B-
+TECHM.NS,3.57,Buy,C+,B,D,A,C
+PERSISTENT.NS,2.3,Sell,D-,A,C,B,D+
+COFORGE.NS,4.17,Buy,C,A+,C-,A+,C+
+MPHASIS.NS,3.49,Hold,B,B+,C+,D+,A-
+OFSS.NS,3.94,Buy,B-,C+,A+,C-,B
+KPITTECH.NS,1.16,Strong Sell,A-,C+,F,F,D-
+TATAELXSI.NS,2.32,Sell,D+,C,B,D,B+
+HINDUNILVR.NS,3.49,Hold,C-,F,B,B+,A
+ITC.NS,3.49,Hold,A+,D+,A,B,D+
+NESTLEIND.NS,2.75,Hold,F,A,A-,C+,D
+BRITANNIA.NS,2.74,Hold,B-,C+,C+,C,C
+TATACONSUM.NS,4.14,Buy,B,B+,D,A-,B
+DABUR.NS,3.19,Hold,A-,D,C-,C,A-
+MARICO.NS,4.5,Strong Buy,D,B-,B-,A+,B+
+GODREJCP.NS,1.27,Strong Sell,C+,C+,C,D+,D-
+COLPAL.NS,2.23,Sell,B+,D+,A+,F,C
+VBL.NS,2.78,Hold,C,B+,B-,D,B-
+UNITDSPR.NS,2.0,Sell,D+,C-,D+,B-,C+
+DMART.NS,1.6,Sell,C,A+,F,C-,C-
+SUNPHARMA.NS,2.17,Sell,C+,D-,A-,D+,C-
+DRREDDY.NS,1.94,Sell,B-,D+,F,C-,B+
+CIPLA.NS,1.34,Strong Sell,C+,D,D,C+,D+
+DIVISLAB.NS,3.49,Hold,F,A-,B+,A+,A+
+APOLLOHOSP.NS,3.75,Buy,D+,A+,C-,B,B
+LUPIN.NS,3.04,Hold,A+,C,A+,D,C-
+ZYDUSLIFE.NS,4.2,Buy,B,B-,C+,B+,C+
+TORNTPHARM.NS,2.42,Sell,D+,B+,B,B-,F
+AUROPHARMA.NS,4.4,Buy,A-,C,D+,A,B+
+MAXHEALTH.NS,1.94,Sell,D,B,C,C,C
+MANKIND.NS,4.44,Buy,C,B,B-,B,A
+ALKEM.NS,1.32,Strong Sell,B+,C-,C+,F,D
+MARUTI.NS,1.96,Sell,A-,D+,D+,C-,C-
+M&M.NS,3.95,Buy,A+,C-,B-,B-,C+
+BAJAJ-AUTO.NS,3.49,Hold,B,A-,B+,D+,B
+EICHERMOT.NS,4.71,Strong Buy,C+,C+,A-,B,A+
+HEROMOTOCO.NS,2.65,Hold,A,D,B,C-,C
+TVSMOTOR.NS,4.62,Strong Buy,C,A,C+,B,A
+TITAN.NS,3.78,Buy,D+,B,C,C+,A-
+TRENT.NS,3.24,Hold,D,B,B,C+,B-
+HAVELLS.NS,1.25,Strong Sell,B-,D+,C-,F,C-
+VOLTAS.NS,1.18,Strong Sell,C-,C,D-,C,D-
+ETERNAL.NS,1.91,Sell,F,A+,F,A,F
+INDHOTEL.NS,4.74,Strong Buy,C,C+,A,A-,B+
+BOSCHLTD.NS,3.49,Hold,D-,C-,C+,A+,B
+MOTHERSON.NS,3.65,Buy,B+,B-,D+,B+,C+
+DIXON.NS,1.39,Strong Sell,B,B+,D,D+,D
+PAGEIND.NS,1.45,Strong Sell,C-,F,A+,D-,D+
+LT.NS,4.47,Buy,A+,C+,C,B-,A-
+HAL.NS,3.49,Hold,C,D+,B-,A+,B-
+BEL.NS,3.26,Hold,C-,B-,B+,C+,C-
+SIEMENS.NS,2.01,Sell,D+,D+,D+,C,B
+ABB.NS,3.49,Hold,F,C,B-,B,A
+ADANIPORTS.NS,4.36,Buy,C+,B,A-,B,C+
+ADANIENT.NS,1.47,Strong Sell,B-,C-,D-,C-,C
+CUMMINSIND.NS,1.38,Strong Sell,C-,C+,B,D,F
+BHEL.NS,4.73,Strong Buy,B,A+,D,A,A+
+POLYCAB.NS,2.99,Hold,A-,B+,C+,D+,C
+INDIGO.NS,2.26,Sell,B+,C,F,B+,D+
+CGPOWER.NS,2.58,Hold,D,A,C-,C-,B
+SOLARINDS.NS,3.49,Hold,D-,A-,A-,A-,B+
+MAZDOCK.NS,1.19,Strong Sell,B-,F,C,D-,D
+IRCTC.NS,1.83,Sell,A,D,A+,F,D-
+RELIANCE.NS,2.05,Sell,D-,B+,C,D,B-
+ONGC.NS,1.43,Strong Sell,A-,D,C-,D-,C-
+BPCL.NS,1.59,Sell,B-,B-,D,C,D+
+IOC.NS,4.67,Strong Buy,A+,A,C+,B-,B+
+COALINDIA.NS,4.31,Buy,B+,B,A+,C,C
+GAIL.NS,4.41,Buy,C,C-,B-,A-,A-
+HINDPETRO.NS,1.37,Strong Sell,C-,C+,F,B,F
+OIL.NS,2.51,Hold,C+,C,B+,C-,C+
+PETRONET.NS,3.49,Hold,D+,D-,A-,A+,A+
+NTPC.NS,3.49,Hold,A+,D,B,C,C+
+POWERGRID.NS,3.49,Hold,B-,F,A+,B,B-
+TATAPOWER.NS,2.43,Sell,A-,C,D-,F,A+
+ADANIPOWER.NS,3.45,Hold,C+,C+,A-,C+,C
+ADANIGREEN.NS,1.52,Sell,F,B+,B-,C-,D+
+NHPC.NS,2.79,Hold,C-,B,C+,A,F
+JSWENERGY.NS,3.81,Buy,C,A-,C,B-,B
+TORNTPOWER.NS,1.32,Strong Sell,B,C-,D,D,C-
+ADANIENSOL.NS,4.3,Buy,D+,A+,C-,A-,A-
+ULTRACEMCO.NS,3.49,Hold,C-,A,B-,A-,D+
+GRASIM.NS,3.47,Hold,C,A+,C-,A,D
+SHREECEM.NS,1.9,Sell,C-,B-,C+,B-,F
+AMBUJACEM.NS,1.11,Strong Sell,C+,C-,D,D,D-
+TATASTEEL.NS,3.44,Hold,B+,C+,C,D+,A-
+JSWSTEEL.NS,4.67,Strong Buy,B-,A-,B+,B+,B-
+HINDALCO.NS,3.39,Hold,A-,C+,D,C+,B+
+VEDL.NS,3.49,Hold,A,F,A+,F,A+
+NMDC.NS,2.92,Hold,B+,D,A-,D-,B
+SAIL.NS,3.49,Hold,A+,C-,C-,C,A
+JINDALSTEL.NS,2.1,Sell,C+,B+,D-,C+,C-
+PIDILITIND.NS,3.49,Hold,F,B,A,A+,B-
+SRF.NS,3.34,Hold,D+,B-,B,B,C+
+ASIANPAINT.NS,3.49,Hold,D-,C,B,B,B
+UPL.NS,1.41,Strong Sell,B,D+,D+,C-,C-
+BERGEPAINT.NS,1.4,Strong Sell,D,D+,C+,D+,C
+BHARTIARTL.NS,4.35,Buy,B,A,A,C+,C-
+INDUSTOWER.NS,1.59,Sell,A,F,B,D,D-
+NAUKRI.NS,3.49,Hold,F,B+,C,B+,A
+TATACOMM.NS,1.84,Sell,C+,B-,D,C-,C+
+SUNTV.NS,3.36,Hold,C,D,B-,B,B+
+DLF.NS,2.54,Hold,D+,C-,C,A-,C
+GODREJPROP.NS,2.68,Hold,B-,A,F,D-,A+
+OBEROIRLTY.NS,2.57,Hold,B,D,B+,C+,D+
+LODHA.NS,4.33,Buy,A-,B+,B-,C-,A-
+PRESTIGE.NS,1.68,Sell,C,B-,D+,B,D-
+PHOENIXLTD.NS,4.43,Buy,D,C+,A,A,B-

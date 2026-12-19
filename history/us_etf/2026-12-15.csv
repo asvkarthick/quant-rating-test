@@ -1,0 +1,42 @@
+ticker,quant_score,quant_rating,momentum_grade,expenses_grade,dividends_grade,risk_grade,liquidity_grade,holdings_grade
+SPY,2.51,Hold,C,NA,NA,B,NA,C
+VOO,3.61,Buy,C,A,C,B-,A+,C
+IVV,3.33,Hold,C-,A,C,B-,A,C
+RSP,3.26,Hold,B+,D+,B-,A-,B+,D
+VTI,3.54,Buy,C+,A,C,C+,A,C
+QQQ,1.84,Sell,C-,D+,D+,D,A+,C+
+QQQM,1.65,Sell,C-,C-,C-,D+,B-,C+
+DIA,1.74,Sell,C,C-,C+,B,C,D
+IWM,1.84,Sell,C-,D+,C-,C-,A-,NA
+VUG,2.21,Sell,D-,A,D+,D+,B-,B
+SCHG,1.95,Sell,D+,B+,D+,D+,D+,B-
+MGK,1.74,Sell,D,B,D,D+,D-,B
+VTV,4.79,Strong Buy,B+,A,B,A,B,NA
+SCHD,4.39,Buy,A-,B,A-,A+,B-,C-
+VYM,4.37,Buy,B-,B+,B,A,D+,NA
+VIG,4.64,Strong Buy,B+,B+,B-,A-,C,B+
+DGRO,4.15,Buy,B,C+,B,A+,D,NA
+JEPI,3.95,Buy,B,D,A+,A+,D+,NA
+JEPQ,2.44,Sell,C,D,A+,C,D+,B-
+SMH,1.83,Sell,D-,D,D-,F,A-,A+
+SOXX,1.76,Sell,D,D+,D,F,B-,A
+XLK,2.15,Sell,D-,C+,C-,D-,B+,A-
+VGT,1.75,Sell,D-,C-,D+,D,C+,A-
+XLC,1.96,Sell,B-,C+,C+,C+,D+,D-
+XLY,1.78,Sell,B,C+,C-,C-,C-,F
+XLP,3.76,Buy,A,C+,B,B+,C-,D+
+XLE,3.21,Hold,C+,C+,B+,C,C,B-
+XLF,2.94,Hold,C+,C+,C+,B,B,C-
+XLV,4.55,Strong Buy,A,C+,C+,B+,C+,B+
+XLI,2.18,Sell,B-,C+,C,C,C,D+
+XLB,4.01,Buy,B-,C+,B-,B-,D,A+
+XLRE,4.47,Buy,A,C+,A-,B+,F,B
+XLU,3.11,Hold,B,C+,A-,B,C-,D+
+ARKK,1.05,Strong Sell,D+,F,F,F,D-,F
+VXUS,3.68,Buy,C+,B,B+,C+,B-,NA
+VEA,4.21,Buy,B-,A,B+,C,B,NA
+VWO,2.24,Sell,D+,B,B,C-,C+,NA
+INDA,3.48,Hold,A,F,F,B-,F,A-
+GLD,1.33,Strong Sell,D+,D-,F,C-,A-,NA
+TLT,4.3,Buy,A-,C-,A,C+,B,NA
+BND,4.89,Strong Buy,A,A,A,B+,B+,NA
