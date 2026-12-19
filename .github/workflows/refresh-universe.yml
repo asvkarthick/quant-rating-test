@@ -1,0 +1,36 @@
+name: Refresh universes
+
+on:
+  schedule:
+    - cron: "41 3 1 * *"        # 03:41 UTC on the 1st of every month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: S&P 500 list
+        continue-on-error: true
+        run: python -m quantrating universe --market us --source index
+      - name: Nasdaq-100 list (Wikipedia)       # NEW
+        continue-on-error: true
+        run: python -m quantrating universe --market us --source ndx100
+      - name: Nifty 500 list (niftyindices.com)
+        continue-on-error: true
+        run: python -m quantrating universe --market in --source index
+      - name: Commit
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add universes
+          git diff --cached --quiet || git commit -m "universes: $(date -u +%F)"
+          git push

@@ -1,0 +1,130 @@
+name: Nightly quant ratings
+
+on:
+  schedule:
+    # Every day at 02:17 UTC (6:17 pm PST / 7:17 pm PDT): rates US + India.
+    # Weekdays pick up that day's US close; weekends refresh fundamentals/estimates.
+    - cron: "17 2 * * *"
+    # Mon-Fri at 11:47 UTC (5:17 pm IST), after the NSE close: India only.
+    - cron: "47 11 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      offline:
+        description: "Synthetic demo data (no Yahoo calls) - use to test the Pages setup"
+        type: boolean
+        default: false
+      markets:
+        description: "Markets to rate (space separated)"
+        type: string
+        default: "us in"
+
+permissions:
+  contents: write      # commit history/ and outputs/
+  pages: write         # deploy to GitHub Pages
+  id-token: write
+
+concurrency:
+  group: nightly-ratings
+  cancel-in-progress: false
+
+jobs:
+  rate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      # Manual run: use the input. India-only schedule: "in". Daily schedule: both.
+      MARKETS: ${{ inputs.markets || (github.event.schedule == '47 11 * * 1-5' && 'in' || 'us in') }}
+      OFFLINE: ${{ inputs.offline && '--offline' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore yfinance cache
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: yf-cache-${{ github.run_id }}
+          restore-keys: yf-cache-
+
+      - name: Show trigger
+        run: echo "event=${{ github.event_name }} schedule='${{ github.event.schedule }}' markets='$MARKETS'"
+
+      - name: Rate US stocks
+        if: contains(env.MARKETS, 'us')
+        continue-on-error: true          # keep last good results if Yahoo fails
+        run: python -m quantrating nightly --market us --max-age 3 $OFFLINE
+
+      - name: Rate Indian stocks
+        if: contains(env.MARKETS, 'in')
+        continue-on-error: true
+        run: python -m quantrating nightly --market in --max-age 3 $OFFLINE
+
+      - name: Build static site
+        run: python -m quantrating site --out site --days 365
+
+      # NEW v2.2: price charts + key statistics (always both markets, because each
+      # deploy replaces the whole site). Not committed - only deployed.
+      - name: Build price charts
+        continue-on-error: true
+        run: python -m quantrating charts --market us in --out site/data/charts $OFFLINE
+
+      - name: Commit history and latest results
+        if: ${{ !inputs.offline }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history outputs
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "ratings ($MARKETS): $(date -u +%F)"
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
+      - name: Check data freshness
+        if: ${{ !inputs.offline }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from datetime import date
+          stale = []
+          for m in os.environ["MARKETS"].split():
+              p = f"outputs/{m}/meta.json"
+              if not os.path.exists(p):
+                  stale.append(f"{m}: no results"); continue
+              as_of = date.fromisoformat(json.load(open(p))["as_of"])
+              age = (date.today() - as_of).days
+              print(f"{m}: data as of {as_of} ({age} days old)")
+              if age > 4:                      # > 4 days covers weekends + one holiday
+                  stale.append(f"{m}: as_of {as_of} is {age} days old")
+          if stale:
+              print("::error::Stale data - " + "; ".join(stale))
+              sys.exit(1)
+          PY
+
+      - uses: actions/configure-pages@v5
+        if: ${{ always() }}
+
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ always() }}
+        with:
+          path: site
+
+  deploy:
+    needs: rate
+    if: ${{ always() && needs.rate.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
