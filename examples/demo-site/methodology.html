@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology – Quant Ratings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar"><a class="brand" href="index.html">Quant<span>Ratings</span></a>
+<nav class="links"><a href="index.html">← Ratings</a></nav></div></header>
+<main class="wrap"><div class="doc">
+<h1>How the ratings work</h1>
+<p>Every weekday night a script downloads data from Yahoo Finance using the open-source <code>yfinance</code> library. It covers every stock in the <b>S&amp;P 500</b> (US) and the <b>Nifty</b> universe (India). The script computes 34 metrics per stock and rates each stock against its sector and against the whole market. The approach follows the publicly described design of Seeking Alpha's Quant Ratings, but the metrics and weights here are our own.</p>
+
+<h2>1. Five factor grades</h2>
+<table>
+<tr><th>Factor</th><th>Metrics</th><th>Better when</th></tr>
+<tr><td>Value</td><td>P/E (forward, TTM), PEG, EV/EBITDA, EV/Sales, P/S, P/B, Price/FCF. A negative multiple means losses and counts as worst.</td><td>lower</td></tr>
+<tr><td>Growth</td><td>Revenue and EPS growth year on year, next-year revenue and EPS growth estimates, 3-year revenue CAGR, EBITDA growth</td><td>higher</td></tr>
+<tr><td>Profitability</td><td>Gross, EBITDA, operating, net and FCF margins; ROE; ROA</td><td>higher</td></tr>
+<tr><td>Momentum</td><td>1/3/6/9/12-month and 12-1-month returns minus the index (S&amp;P 500 or Nifty 50); price vs 50- and 200-day averages</td><td>higher</td></tr>
+<tr><td>EPS Revisions</td><td>Net analyst up/down revisions (30 days), change in FY1/FY2 EPS estimates (90 days), change in quarter EPS estimate (30 days), revenue growth acceleration</td><td>higher</td></tr>
+</table>
+
+<h2>2. Percentiles and grades</h2>
+<p>Each metric gets a percentile from 0 to 100, where 100 is best. The percentile is <b>75% against the stock's sector and 25% against the whole market</b>. Sectors with fewer than 8 stocks lean more on the market percentile. Extreme values are trimmed at the 5th and 95th percentile first. A factor's score is the average of its metric percentiles, ranked again and mapped to a grade:</p>
+<table><tr><th>Pct ≥</th><td>97</td><td>90</td><td>83</td><td>75</td><td>65</td><td>55</td><td>45</td><td>35</td><td>25</td><td>15</td><td>8</td><td>3</td><td>0</td></tr>
+<tr><th>Grade</th><td>A+</td><td>A</td><td>A-</td><td>B+</td><td>B</td><td>B-</td><td>C+</td><td>C</td><td>C-</td><td>D+</td><td>D</td><td>D-</td><td>F</td></tr></table>
+
+<h2>3. Quant Score and rating</h2>
+<pre>composite = weighted mean of available factor percentiles
+            (value .15, growth .15, profitability .20, momentum .25, revisions .25)
+          − up to 4 points for high volatility (within sector)
+          + up to 2 points for size (market cap)
+score     = 3 + 2 × tanh(0.78 × z-score of composite)     (always between 1 and 5)</pre>
+<p><b>Weakest-link rule</b> (as published by Seeking Alpha): a grade of D+ or worse on Growth, Momentum or Revisions, or D- or worse on Value or Profitability, holds the stock at Hold (at most 3.49).</p>
+<table><tr><th>Score</th><td>4.50–5.00</td><td>3.50–4.49</td><td>2.50–3.49</td><td>1.50–2.49</td><td>1.00–1.49</td></tr>
+<tr><th>Rating</th><td>Strong Buy</td><td>Buy</td><td>Hold</td><td>Sell</td><td>Strong Sell</td></tr></table>
+<p>A stock needs at least 3 graded factors to be rated. US stocks also need at least one covering analyst. Indian stocks often have no estimate data on Yahoo, so the weights are re-spread over the factors that are available.</p>
+
+<h2>4. Nasdaq-100 (QQQ holdings)</h2>
+<p>The US universe is the S&amp;P 500 <b>plus every Nasdaq-100 member</b> (518 stocks). Nasdaq-100 names that are not in the S&amp;P 500, such as ASML, ARM, MELI, SHOP and PDD, are graded against their GICS sector peers in the same universe. Use the <i>index</i> filter to see only the Nasdaq-100. Members carry an <span class="ix">NDX</span> tag.</p>
+
+<h2>5. ETF ratings</h2>
+<p>Popular ETFs (QQQ, VOO, SPY, SMH, SOXX, SCHD, sector SPDRs… and Indian ETFs such as NIFTYBEES and MON100) are graded A+ to F against the other ETFs of the same market on six factors:</p>
+<table>
+<tr><th>Factor</th><th>Metrics</th><th>Weight</th></tr>
+<tr><td>Momentum</td><td>1/3/6/12-month returns vs the index; price vs 50- and 200-day averages</td><td>25%</td></tr>
+<tr><td>Holdings quant</td><td>Weighted average Quant Score of the fund's stocks, using this site's stock ratings (QQQ = Nasdaq-100 by market cap, VOO = S&amp;P 500, XLK = S&amp;P 500 tech, SMH = its reported top holdings)</td><td>25%</td></tr>
+<tr><td>Risk</td><td>1-year volatility, 1-year max drawdown, 3-year beta (less risk is better)</td><td>15%</td></tr>
+<tr><td>Expenses</td><td>Expense ratio (lower is better)</td><td>15%</td></tr>
+<tr><td>Liquidity</td><td>Assets under management, average daily dollar volume</td><td>10%</td></tr>
+<tr><td>Dividends</td><td>Distribution yield</td><td>10%</td></tr>
+</table>
+<p>The ETF score uses the same mapping (3 + 2·tanh(0.78·z)) and the same rating bands as stocks. Factors without data (e.g. holdings of a gold ETF) are left out and the weights re-spread. There is no weakest-link cap for ETFs.</p>
+
+<h2>6. Caveats</h2>
+<ul>
+<li>Yahoo Finance data can be missing, delayed or wrong, and yfinance is an unofficial library.</li>
+<li>The weights are judgment-based and not backtested. Grades depend on the universe they are measured against.</li>
+<li>This site is an educational project. <b>Nothing here is investment advice.</b></li>
+</ul>
+</div></main>
+<footer class="wrap foot"><p>Source code: see the repository README.</p></footer>
+</body>
+</html>

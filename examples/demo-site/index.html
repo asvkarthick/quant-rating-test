@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Ratings – US &amp; India</title>
+<meta name="description" content="Daily Seeking Alpha-style quant ratings for S&P 500, Nasdaq-100 and Nifty stocks plus popular ETFs (QQQ, VOO, SMH…).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#">Quant<span>Ratings</span></a>
+    <div class="markets" id="markets"></div>
+    <nav class="links"><a href="methodology.html">Methodology</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1 id="title">Quant Ratings</h1>
+      <p class="sub" id="asof">Loading…</p>
+    </div>
+    <div class="dist" id="dist"></div>
+  </section>
+
+  <div class="kinds" id="kinds">
+    <button data-k="stocks" class="on">Stocks</button><button data-k="etfs">ETFs</button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-tab="all" class="on">All stocks</button>
+    <button data-tab="top">Top rated</button>
+    <button data-tab="changes">Rating changes</button>
+  </div>
+
+  <section class="filters">
+    <input id="q" type="search" placeholder="Search ticker or company…" autocomplete="off">
+    <select id="index" title="Index membership"><option value="">All indices</option></select>
+    <select id="sector"><option value="">All sectors</option></select>
+    <select id="rating">
+      <option value="">All ratings</option><option>Strong Buy</option><option>Buy</option>
+      <option>Hold</option><option>Sell</option><option>Strong Sell</option><option>Not Rated</option>
+    </select>
+    <span class="count" id="count"></span>
+  </section>
+
+  <div class="tablewrap">
+    <table id="tbl">
+      <thead><tr id="thead"></tr></thead>  <!-- CHANGED: columns are built by app.js (stocks vs ETFs) -->
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="more"><button id="more">Show more</button></div>
+</main>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-in">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div id="detail"></div>
+  </div>
+</aside>
+<div class="shade" id="shade"></div>
+
+<footer class="wrap foot">
+  <p>Ratings are computed by an open-source educational model from Yahoo Finance data (via yfinance), refreshed every weekday night.
+  They are sector-relative grades, not investment advice. Data can be delayed, missing or wrong. <a href="methodology.html">How it works</a>.</p>
+  <p id="built"></p>
+</footer>
+
+<script src="data/markets.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

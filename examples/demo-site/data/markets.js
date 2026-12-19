@@ -1,0 +1,1 @@
+window.QR_MARKETS=["us", "in"];window.QR_ETF=["us", "in"];window.QR_INDEX_NAMES={"SP500": "S&P 500", "NDX100": "Nasdaq-100 (QQQ)", "NIFTY": "Nifty", "CUSTOM": "Custom list"};window.QR_BUILT="2026-12-14 00:11";
