@@ -1,0 +1,6 @@
+date,action,ticker,name,sector,price,quant_score,quant_rating,reason,signal_id,return,bench_return
+2026-12-18,BUY,MAR,Marriott International,Consumer Discretionary,402.97,4.84,Strong Buy,Strong Buy 4.84 2 nights · momentum B+ · vol 26% (10th pct) Calm · earnings in 53d · conviction 5.19,MAR-2026-12-18,,
+2026-12-18,BUY,DIS,Walt Disney Company (The),Communication Services,129.12,4.71,Strong Buy,Strong Buy 4.71 2 nights · momentum A · vol 27% (4th pct) Normal · earnings in 45d · conviction 5.17,DIS-2026-12-18,,
+2026-12-18,BUY,CCEP,Coca-Cola Europacific Partners,Consumer Staples,116.08,4.78,Strong Buy,Strong Buy 4.78 2 nights · momentum A · vol 24% (24th pct) Normal · earnings in 62d · conviction 5.12,CCEP-2026-12-18,,
+2026-12-18,BUY,HAS,Hasbro,Consumer Discretionary,112.37,4.8,Strong Buy,Strong Buy 4.80 2 nights · momentum A · vol 33% (30th pct) Normal · earnings in 53d · conviction 5.11,HAS-2026-12-18,,
+2026-12-18,BUY,TRGP,Targa Resources,Energy,305.66,4.8,Strong Buy,Strong Buy 4.80 2 nights · momentum A+ · vol 31% (38th pct) Elevated · earnings in 62d · conviction 5.10,TRGP-2026-12-18,,
