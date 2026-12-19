@@ -1,0 +1,43 @@
+ticker,name,category,holdings
+SPY,SPDR S&P 500 ETF Trust,US Large Blend,index:SP500:cap
+VOO,Vanguard S&P 500 ETF,US Large Blend,index:SP500:cap
+IVV,iShares Core S&P 500 ETF,US Large Blend,index:SP500:cap
+SPLG,SPDR Portfolio S&P 500 ETF,US Large Blend,index:SP500:cap
+RSP,Invesco S&P 500 Equal Weight ETF,US Large Blend,index:SP500:equal
+VTI,Vanguard Total Stock Market ETF,US Total Market,index:SP500:cap
+QQQ,Invesco QQQ Trust (Nasdaq-100),US Large Growth,index:NDX100:cap
+QQQM,Invesco Nasdaq 100 ETF,US Large Growth,index:NDX100:cap
+DIA,SPDR Dow Jones Industrial Average ETF,US Large Value,yahoo
+IWM,iShares Russell 2000 ETF,US Small Blend,yahoo
+VUG,Vanguard Growth ETF,US Large Growth,yahoo
+SCHG,Schwab U.S. Large-Cap Growth ETF,US Large Growth,yahoo
+MGK,Vanguard Mega Cap Growth ETF,US Large Growth,yahoo
+VTV,Vanguard Value ETF,US Large Value,yahoo
+SCHD,Schwab U.S. Dividend Equity ETF,US Dividend,yahoo
+VYM,Vanguard High Dividend Yield ETF,US Dividend,yahoo
+VIG,Vanguard Dividend Appreciation ETF,US Dividend,yahoo
+DGRO,iShares Core Dividend Growth ETF,US Dividend,yahoo
+JEPI,JPMorgan Equity Premium Income ETF,US Income (options),yahoo
+JEPQ,JPMorgan Nasdaq Equity Premium Income ETF,US Income (options),yahoo
+SMH,VanEck Semiconductor ETF,Sector: Semiconductors,yahoo
+SOXX,iShares Semiconductor ETF,Sector: Semiconductors,yahoo
+XLK,Technology Select Sector SPDR,Sector: Technology,sector:us:Information Technology
+VGT,Vanguard Information Technology ETF,Sector: Technology,sector:us:Information Technology
+XLC,Communication Services Select Sector SPDR,Sector: Communication,sector:us:Communication Services
+XLY,Consumer Discretionary Select Sector SPDR,Sector: Consumer Disc.,sector:us:Consumer Discretionary
+XLP,Consumer Staples Select Sector SPDR,Sector: Consumer Staples,sector:us:Consumer Staples
+XLE,Energy Select Sector SPDR,Sector: Energy,sector:us:Energy
+XLF,Financial Select Sector SPDR,Sector: Financials,sector:us:Financials
+XLV,Health Care Select Sector SPDR,Sector: Health Care,sector:us:Health Care
+XLI,Industrial Select Sector SPDR,Sector: Industrials,sector:us:Industrials
+XLB,Materials Select Sector SPDR,Sector: Materials,sector:us:Materials
+XLRE,Real Estate Select Sector SPDR,Sector: Real Estate,sector:us:Real Estate
+XLU,Utilities Select Sector SPDR,Sector: Utilities,sector:us:Utilities
+ARKK,ARK Innovation ETF,Thematic,yahoo
+VXUS,Vanguard Total International Stock ETF,International,yahoo
+VEA,Vanguard FTSE Developed Markets ETF,International,yahoo
+VWO,Vanguard FTSE Emerging Markets ETF,Emerging Markets,yahoo
+INDA,iShares MSCI India ETF,Country: India,top:in:50
+GLD,SPDR Gold Shares,Commodity: Gold,none
+TLT,iShares 20+ Year Treasury Bond ETF,Bonds: Long Treasury,none
+BND,Vanguard Total Bond Market ETF,Bonds: Aggregate,none

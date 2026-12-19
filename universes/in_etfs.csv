@@ -1,0 +1,9 @@
+ticker,name,category,holdings
+NIFTYBEES.NS,Nippon India ETF Nifty 50 BeES,India Large Cap,top:in:50
+SETFNIF50.NS,SBI Nifty 50 ETF,India Large Cap,top:in:50
+JUNIORBEES.NS,Nippon India ETF Nifty Next 50 Junior BeES,India Large/Mid Cap,rank:in:51-100
+BANKBEES.NS,Nippon India ETF Nifty Bank BeES,Sector: Banks,sector:in:Financials:12
+PSUBNKBEES.NS,Nippon India ETF Nifty PSU Bank BeES,Sector: PSU Banks,yahoo
+ITBEES.NS,Nippon India ETF Nifty IT,Sector: IT,sector:in:Information Technology
+MON100.NS,Motilal Oswal Nasdaq 100 ETF,International: US Nasdaq-100,index:NDX100:cap
+GOLDBEES.NS,Nippon India ETF Gold BeES,Commodity: Gold,none

@@ -1,0 +1,139 @@
+ticker,name,sector
+HDFCBANK.NS,HDFC Bank,Financials
+ICICIBANK.NS,ICICI Bank,Financials
+SBIN.NS,State Bank of India,Financials
+KOTAKBANK.NS,Kotak Mahindra Bank,Financials
+AXISBANK.NS,Axis Bank,Financials
+BAJFINANCE.NS,Bajaj Finance,Financials
+BAJAJFINSV.NS,Bajaj Finserv,Financials
+INDUSINDBK.NS,IndusInd Bank,Financials
+SBILIFE.NS,SBI Life Insurance,Financials
+HDFCLIFE.NS,HDFC Life Insurance,Financials
+ICICIPRULI.NS,ICICI Prudential Life,Financials
+ICICIGI.NS,ICICI Lombard General Insurance,Financials
+SHRIRAMFIN.NS,Shriram Finance,Financials
+CHOLAFIN.NS,Cholamandalam Investment,Financials
+PFC.NS,Power Finance Corporation,Financials
+RECLTD.NS,REC Ltd,Financials
+BANKBARODA.NS,Bank of Baroda,Financials
+PNB.NS,Punjab National Bank,Financials
+CANBK.NS,Canara Bank,Financials
+MUTHOOTFIN.NS,Muthoot Finance,Financials
+LICI.NS,Life Insurance Corporation of India,Financials
+JIOFIN.NS,Jio Financial Services,Financials
+HDFCAMC.NS,HDFC Asset Management,Financials
+IDFCFIRSTB.NS,IDFC First Bank,Financials
+FEDERALBNK.NS,Federal Bank,Financials
+AUBANK.NS,AU Small Finance Bank,Financials
+TCS.NS,Tata Consultancy Services,Information Technology
+INFY.NS,Infosys,Information Technology
+HCLTECH.NS,HCL Technologies,Information Technology
+WIPRO.NS,Wipro,Information Technology
+TECHM.NS,Tech Mahindra,Information Technology
+LTM.NS,LTIMindtree,Information Technology
+PERSISTENT.NS,Persistent Systems,Information Technology
+COFORGE.NS,Coforge,Information Technology
+MPHASIS.NS,Mphasis,Information Technology
+OFSS.NS,Oracle Financial Services Software,Information Technology
+KPITTECH.NS,KPIT Technologies,Information Technology
+TATAELXSI.NS,Tata Elxsi,Information Technology
+HINDUNILVR.NS,Hindustan Unilever,Consumer Staples
+ITC.NS,ITC,Consumer Staples
+NESTLEIND.NS,Nestle India,Consumer Staples
+BRITANNIA.NS,Britannia Industries,Consumer Staples
+TATACONSUM.NS,Tata Consumer Products,Consumer Staples
+DABUR.NS,Dabur India,Consumer Staples
+MARICO.NS,Marico,Consumer Staples
+GODREJCP.NS,Godrej Consumer Products,Consumer Staples
+COLPAL.NS,Colgate-Palmolive India,Consumer Staples
+VBL.NS,Varun Beverages,Consumer Staples
+UNITDSPR.NS,United Spirits,Consumer Staples
+DMART.NS,Avenue Supermarts,Consumer Staples
+SUNPHARMA.NS,Sun Pharmaceutical,Health Care
+DRREDDY.NS,Dr. Reddy's Laboratories,Health Care
+CIPLA.NS,Cipla,Health Care
+DIVISLAB.NS,Divi's Laboratories,Health Care
+APOLLOHOSP.NS,Apollo Hospitals,Health Care
+LUPIN.NS,Lupin,Health Care
+ZYDUSLIFE.NS,Zydus Lifesciences,Health Care
+TORNTPHARM.NS,Torrent Pharmaceuticals,Health Care
+AUROPHARMA.NS,Aurobindo Pharma,Health Care
+MAXHEALTH.NS,Max Healthcare,Health Care
+MANKIND.NS,Mankind Pharma,Health Care
+ALKEM.NS,Alkem Laboratories,Health Care
+MARUTI.NS,Maruti Suzuki,Consumer Discretionary
+M&M.NS,Mahindra & Mahindra,Consumer Discretionary
+BAJAJ-AUTO.NS,Bajaj Auto,Consumer Discretionary
+EICHERMOT.NS,Eicher Motors,Consumer Discretionary
+HEROMOTOCO.NS,Hero MotoCorp,Consumer Discretionary
+TVSMOTOR.NS,TVS Motor,Consumer Discretionary
+TITAN.NS,Titan Company,Consumer Discretionary
+TRENT.NS,Trent,Consumer Discretionary
+HAVELLS.NS,Havells India,Consumer Discretionary
+VOLTAS.NS,Voltas,Consumer Discretionary
+ETERNAL.NS,Eternal (Zomato),Consumer Discretionary
+INDHOTEL.NS,Indian Hotels,Consumer Discretionary
+BOSCHLTD.NS,Bosch,Consumer Discretionary
+MOTHERSON.NS,Samvardhana Motherson,Consumer Discretionary
+DIXON.NS,Dixon Technologies,Consumer Discretionary
+PAGEIND.NS,Page Industries,Consumer Discretionary
+LT.NS,Larsen & Toubro,Industrials
+HAL.NS,Hindustan Aeronautics,Industrials
+BEL.NS,Bharat Electronics,Industrials
+SIEMENS.NS,Siemens,Industrials
+ABB.NS,ABB India,Industrials
+ADANIPORTS.NS,Adani Ports and SEZ,Industrials
+ADANIENT.NS,Adani Enterprises,Industrials
+CUMMINSIND.NS,Cummins India,Industrials
+BHEL.NS,Bharat Heavy Electricals,Industrials
+POLYCAB.NS,Polycab India,Industrials
+INDIGO.NS,InterGlobe Aviation,Industrials
+CGPOWER.NS,CG Power,Industrials
+SOLARINDS.NS,Solar Industries,Industrials
+MAZDOCK.NS,Mazagon Dock,Industrials
+IRCTC.NS,Indian Railway Catering and Tourism,Industrials
+RELIANCE.NS,Reliance Industries,Energy
+ONGC.NS,Oil and Natural Gas Corporation,Energy
+BPCL.NS,Bharat Petroleum,Energy
+IOC.NS,Indian Oil Corporation,Energy
+COALINDIA.NS,Coal India,Energy
+GAIL.NS,GAIL India,Energy
+HINDPETRO.NS,Hindustan Petroleum,Energy
+OIL.NS,Oil India,Energy
+PETRONET.NS,Petronet LNG,Energy
+NTPC.NS,NTPC,Utilities
+POWERGRID.NS,Power Grid Corporation,Utilities
+TATAPOWER.NS,Tata Power,Utilities
+ADANIPOWER.NS,Adani Power,Utilities
+ADANIGREEN.NS,Adani Green Energy,Utilities
+NHPC.NS,NHPC,Utilities
+JSWENERGY.NS,JSW Energy,Utilities
+TORNTPOWER.NS,Torrent Power,Utilities
+ADANIENSOL.NS,Adani Energy Solutions,Utilities
+ULTRACEMCO.NS,UltraTech Cement,Materials
+GRASIM.NS,Grasim Industries,Materials
+SHREECEM.NS,Shree Cement,Materials
+AMBUJACEM.NS,Ambuja Cements,Materials
+TATASTEEL.NS,Tata Steel,Materials
+JSWSTEEL.NS,JSW Steel,Materials
+HINDALCO.NS,Hindalco Industries,Materials
+VEDL.NS,Vedanta,Materials
+NMDC.NS,NMDC,Materials
+SAIL.NS,Steel Authority of India,Materials
+JINDALSTEL.NS,Jindal Steel,Materials
+PIDILITIND.NS,Pidilite Industries,Materials
+SRF.NS,SRF,Materials
+ASIANPAINT.NS,Asian Paints,Materials
+UPL.NS,UPL,Materials
+BERGEPAINT.NS,Berger Paints,Materials
+BHARTIARTL.NS,Bharti Airtel,Communication Services
+INDUSTOWER.NS,Indus Towers,Communication Services
+NAUKRI.NS,Info Edge (India),Communication Services
+TATACOMM.NS,Tata Communications,Communication Services
+SUNTV.NS,Sun TV Network,Communication Services
+DLF.NS,DLF,Real Estate
+GODREJPROP.NS,Godrej Properties,Real Estate
+OBEROIRLTY.NS,Oberoi Realty,Real Estate
+LODHA.NS,Lodha Developers,Real Estate
+PRESTIGE.NS,Prestige Estates,Real Estate
+PHOENIXLTD.NS,Phoenix Mills,Real Estate
