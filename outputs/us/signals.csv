@@ -4,3 +4,8 @@ date,action,ticker,name,sector,price,quant_score,quant_rating,reason,signal_id,r
 2026-12-18,BUY,CCEP,Coca-Cola Europacific Partners,Consumer Staples,116.08,4.78,Strong Buy,Strong Buy 4.78 2 nights · momentum A · vol 24% (24th pct) Normal · earnings in 62d · conviction 5.12,CCEP-2026-12-18,,
 2026-12-18,BUY,HAS,Hasbro,Consumer Discretionary,112.37,4.8,Strong Buy,Strong Buy 4.80 2 nights · momentum A · vol 33% (30th pct) Normal · earnings in 53d · conviction 5.11,HAS-2026-12-18,,
 2026-12-18,BUY,TRGP,Targa Resources,Energy,305.66,4.8,Strong Buy,Strong Buy 4.80 2 nights · momentum A+ · vol 31% (38th pct) Elevated · earnings in 62d · conviction 5.10,TRGP-2026-12-18,,
+2026-12-21,BUY,NDSN,Nordson Corporation,Industrials,328.12,4.72,Strong Buy,Strong Buy 4.72 2 nights · momentum A- · vol 25% (16th pct) Elevated · earnings in 58d · conviction 5.08,NDSN-2026-12-21,,
+2026-12-21,BUY,REGN,Regeneron Pharmaceuticals,Health Care,1029.86,4.85,Strong Buy,Strong Buy 4.85 2 nights · momentum A · vol 33% (52th pct) Calm · earnings in 39d · conviction 5.06,REGN-2026-12-21,,
+2026-12-21,BUY,GRMN,Garmin,Consumer Discretionary,278.13,4.82,Strong Buy,Strong Buy 4.82 2 nights · momentum A- · vol 33% (36th pct) Normal · earnings in 58d · conviction 5.06,GRMN-2026-12-21,,
+2026-12-21,BUY,ANET,Arista Networks,Information Technology,230.67,4.84,Strong Buy,Strong Buy 4.84 2 nights · momentum A+ · vol 60% (57th pct) Normal · earnings in 50d · conviction 5.04,ANET-2026-12-21,,
+2026-12-21,BUY,AMGN,Amgen,Health Care,470.13,4.75,Strong Buy,Strong Buy 4.75 2 nights · momentum A- · vol 29% (27th pct) Normal · earnings in 43d · conviction 5.04,AMGN-2026-12-21,,
