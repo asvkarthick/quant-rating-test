@@ -9,3 +9,8 @@ date,action,ticker,name,sector,price,quant_score,quant_rating,reason,signal_id,r
 2026-12-21,BUY,GRMN,Garmin,Consumer Discretionary,278.13,4.82,Strong Buy,Strong Buy 4.82 2 nights · momentum A- · vol 33% (36th pct) Normal · earnings in 58d · conviction 5.06,GRMN-2026-12-21,,
 2026-12-21,BUY,ANET,Arista Networks,Information Technology,230.67,4.84,Strong Buy,Strong Buy 4.84 2 nights · momentum A+ · vol 60% (57th pct) Normal · earnings in 50d · conviction 5.04,ANET-2026-12-21,,
 2026-12-21,BUY,AMGN,Amgen,Health Care,470.13,4.75,Strong Buy,Strong Buy 4.75 2 nights · momentum A- · vol 29% (27th pct) Normal · earnings in 43d · conviction 5.04,AMGN-2026-12-21,,
+2026-12-23,BUY,NTAP,NetApp,Information Technology,202.83,4.78,Strong Buy,Strong Buy 4.78 2 nights · momentum A · vol 51% (33th pct) Elevated · earnings in 71d · conviction 5.08,NTAP-2026-12-23,,
+2026-12-23,BUY,TKO,TKO Group Holdings,Communication Services,223.87,4.77,Strong Buy,Strong Buy 4.77 2 nights · momentum A- · vol 33% (30th pct) Normal · earnings in 63d · conviction 5.07,TKO-2026-12-23,,
+2026-12-23,BUY,GEN,Gen Digital,Information Technology,32.23,4.71,Strong Buy,Strong Buy 4.71 2 nights · momentum A- · vol 44% (16th pct) Normal · earnings in 43d · conviction 5.06,GEN-2026-12-23,,
+2026-12-23,BUY,DUK,Duke Energy,Utilities,127.59,4.63,Strong Buy,Strong Buy 4.63 2 nights · momentum A- · vol 17% (10th pct) Calm · earnings in 48d · conviction 5.00,DUK-2026-12-23,,
+2026-12-23,BUY,ADP,Automatic Data Processing,Industrials,312.5,4.61,Strong Buy,Strong Buy 4.61 2 nights · momentum A · vol 28% (26th pct) Normal · earnings in 35d · conviction 4.96,ADP-2026-12-23,,
