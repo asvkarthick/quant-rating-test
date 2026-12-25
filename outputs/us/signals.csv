@@ -14,3 +14,8 @@ date,action,ticker,name,sector,price,quant_score,quant_rating,reason,signal_id,r
 2026-12-23,BUY,GEN,Gen Digital,Information Technology,32.23,4.71,Strong Buy,Strong Buy 4.71 2 nights · momentum A- · vol 44% (16th pct) Normal · earnings in 43d · conviction 5.06,GEN-2026-12-23,,
 2026-12-23,BUY,DUK,Duke Energy,Utilities,127.59,4.63,Strong Buy,Strong Buy 4.63 2 nights · momentum A- · vol 17% (10th pct) Calm · earnings in 48d · conviction 5.00,DUK-2026-12-23,,
 2026-12-23,BUY,ADP,Automatic Data Processing,Industrials,312.5,4.61,Strong Buy,Strong Buy 4.61 2 nights · momentum A · vol 28% (26th pct) Normal · earnings in 35d · conviction 4.96,ADP-2026-12-23,,
+2026-12-24,BUY,LIN,Linde plc,Materials,508.25,4.69,Strong Buy,Strong Buy 4.69 2 nights · momentum B+ · vol 19% (4th pct) Normal · earnings in 42d · conviction 5.08,LIN-2026-12-24,,
+2026-12-24,BUY,CSX,CSX Corporation,Industrials,49.51,4.67,Strong Buy,Strong Buy 4.67 2 nights · momentum B · vol 24% (8th pct) Normal · earnings in 35d · conviction 4.96,CSX-2026-12-24,,
+2026-12-24,BUY,CPAY,Corpay,Financials,470.85,4.83,Strong Buy,Strong Buy 4.83 2 nights · momentum A+ · vol 36% (78th pct) Normal · earnings in 41d · conviction 4.93,CPAY-2026-12-24,,
+2026-12-24,BUY,CME,CME Group,Financials,321.96,4.61,Strong Buy,Strong Buy 4.61 2 nights · momentum A · vol 25% (32th pct) Normal · earnings in 41d · conviction 4.91,CME-2026-12-24,,
+2026-12-24,BUY,SO,Southern Company,Utilities,94.38,4.62,Strong Buy,Strong Buy 4.62 2 nights · momentum B+ · vol 18% (27th pct) Normal · earnings in 63d · conviction 4.88,SO-2026-12-24,,
