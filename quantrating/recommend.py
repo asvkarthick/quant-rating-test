@@ -319,6 +319,12 @@ def _sell_streaks(market, day, today, rules, history_root):
     return out
 
 
+def latest_processed(led, ev):
+    """Latest date the ledger has processed (None if empty)."""
+    ds = [str(x) for x in list(led["last_date"].dropna()) + list(ev["date"].dropna())]
+    return max(ds) if ds else None
+
+
 def previous_ratings(market, day, history_root):
     hd = os.path.join(history_root, market)
     if not os.path.isdir(hd):
@@ -344,6 +350,10 @@ def update(market, out_root, history_root, day=None, bench_close=None, rules=Non
         today = pd.read_csv(os.path.join(od, "latest_ratings.csv"), index_col=0)
     prev, prev_day = previous_ratings(market, day, history_root)
     led, ev = load_ledger(market, out_root)
+    done = latest_processed(led, ev)                          # NEW v2.6.1: never rewind into the past
+    if done and day < done:
+        log(f"[{market}] signals: ratings dated {day} are older than the ledger ({done}); ledger left unchanged")
+        return led, ev
     streaks = _sell_streaks(market, day, today, rules, history_root)
     led, ev = step(led, ev, today, prev, day, market, bench_close, rules, streaks)
     if write:

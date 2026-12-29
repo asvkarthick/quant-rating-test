@@ -870,3 +870,40 @@ def test_sell_after_reload_from_csv(tmp_path):
     assert list(ev2[ev2.date == "2026-12-16"].action) == ["SELL"]
     led3, _ = RC.load_ledger("in", str(out))                               # round trip
     assert led3.set_index("ticker").at[t, "close_reason"] == "rating Strong Sell"
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.6.1: partial sessions and dates going backwards
+# ---------------------------------------------------------------------------
+def test_drop_partial_session_only_while_market_open():
+    def raw():
+        return {"A": {"close": {"dates": ["2026-12-18", "2026-12-21"], "values": [1.0, 2.0]}},
+                "B": {"close": {"dates": ["2026-12-18"], "values": [1.0]}}}
+    r = raw()                                             # Mon 14:24 IST: NSE open -> drop today's bar
+    assert E.drop_partial_session(r, "in", now=pd.Timestamp("2026-12-21 08:54", tz="UTC")) == 1
+    assert r["A"]["close"]["dates"] == ["2026-12-18"] and r["B"]["close"]["dates"] == ["2026-12-18"]
+    r = raw()                                             # 17:17 IST: closed (+30 min grace) -> keep
+    assert E.drop_partial_session(r, "in", now=pd.Timestamp("2026-12-21 11:47", tz="UTC")) == 0
+    r = raw()                                             # 15:45 IST: within the grace period -> drop
+    assert E.drop_partial_session(r, "in", now=pd.Timestamp("2026-12-21 10:15", tz="UTC")) == 1
+    r = {"A": {"close": {"dates": ["2026-12-21"], "values": [1.0]}}}   # US: 11:00 ET open
+    assert E.drop_partial_session(r, "us", now=pd.Timestamp("2026-12-21 16:00", tz="UTC")) == 1
+    r = {"A": {"close": {"dates": ["2026-12-21"], "values": [1.0]}}}   # US: 18:17 ET -> keep
+    assert E.drop_partial_session(r, "us", now=pd.Timestamp("2026-12-21 23:17", tz="UTC")) == 0
+
+
+def test_older_data_keeps_previous_results_and_ledger(tmp_path, monkeypatch):
+    out, hist = tmp_path / "out", tmp_path / "hist"
+    for d in ("2026-12-17", "2026-12-18"):
+        E.run_nightly("in", offline=True, as_of=d, limit=30, out_root=str(out), history_root=str(hist), etfs=False)
+    before = (out / "in" / "recommendations.csv").read_text()
+    # a live run whose newest bar is older than the saved results must not overwrite them
+    real = E.synthetic_market
+    monkeypatch.setattr(E, "fetch_market", lambda tk, b, **k: real(E.load_universe("in").loc[tk], b, as_of="2026-12-17"))
+    with pytest.raises(RuntimeError, match="older than the saved results"):
+        E.run_nightly("in", offline=False, limit=30, out_root=str(out), history_root=str(hist), etfs=False)
+    assert json.load(open(out / "in" / "meta.json"))["as_of"] == "2026-12-18"
+    assert (out / "in" / "recommendations.csv").read_text() == before
+    # the signal step on its own also refuses to rewind
+    led, ev = RC.update("in", str(out), str(hist), day="2026-12-17")
+    assert (out / "in" / "recommendations.csv").read_text() == before

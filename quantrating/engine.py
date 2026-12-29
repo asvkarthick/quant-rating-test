@@ -96,6 +96,43 @@ def add_days_to_earnings(res, as_of):
     return res
 
 
+def drop_partial_session(raw, market, now=None, grace_min=30):
+    """NEW v2.6.1: remove today's daily bar while the exchange session is still open.
+
+    A scheduled run that GitHub starts late can land inside market hours (e.g. the 02:17 UTC
+    run reaching India at 14:24 IST). Yahoo then returns today's *partial* bar, and the ratings,
+    history and signals would be dated today with intraday prices. Until `grace_min` minutes
+    after the close, the last bar is dropped when it is dated today, so the run is dated the
+    previous full session. Returns the number of series trimmed."""
+    from .earnings import SESSION, TZ
+    tz = TZ[market]
+    now = pd.Timestamp(now).tz_convert(tz) if now is not None and pd.Timestamp(now).tzinfo else \
+        (pd.Timestamp(now).tz_localize(tz) if now is not None else pd.Timestamp.now(tz=tz))
+    o, c = SESSION[market]
+    mins = now.hour * 60 + now.minute
+    if now.weekday() >= 5 or mins >= c + grace_min:
+        return 0
+    today = now.strftime("%Y-%m-%d")
+    n = 0
+    for rec in raw.values():
+        cl = (rec or {}).get("close") or {}
+        d = cl.get("dates") or []
+        if d and d[-1] == today:
+            cl["dates"], cl["values"] = d[:-1], cl["values"][:-1]
+            n += 1
+    if n:
+        log(f"[{market}] market still open ({now:%H:%M %Z}): ignored today's partial bar for {n} series")
+    return n
+
+
+def previous_as_of(market, out_root):
+    p = os.path.join(out_root, market, "meta.json")
+    try:
+        return json.load(open(p)).get("as_of")
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def run_nightly(market, offline=False, as_of=None, universe_path=None, limit=None,
                 max_age_days=1.0, light=False, out_root=None, history_root=None,
                 min_coverage=0.6, etfs=True, signals=True):
@@ -112,9 +149,17 @@ def run_nightly(market, offline=False, as_of=None, universe_path=None, limit=Non
         raw = fetch_market(list(uni.index), mk["benchmark"], max_age_days=max_age_days,
                            light=light)
         source = "Yahoo Finance via yfinance"
+    if not offline and not as_of:
+        drop_partial_session(raw, market)                        # NEW v2.6.1
     bench = close_series(raw.get(mk["benchmark"]))
+    explicit = as_of is not None
     as_of = as_of or (bench.index[-1].strftime("%Y-%m-%d") if len(bench) else
                       datetime.now().strftime("%Y-%m-%d"))
+    prev = previous_as_of(market, out_root)                     # NEW v2.6.1: never go backwards
+    if not explicit and prev and as_of < prev:
+        raise RuntimeError(
+            f"[{market}] Yahoo returned data up to {as_of}, older than the saved results ({prev}). "
+            "Keeping the previous results; the next run will retry.")
     mt = build_metric_table(raw, mk["benchmark"], uni)
     if not offline and len(mt) < min_coverage * len(uni):
         raise RuntimeError(
