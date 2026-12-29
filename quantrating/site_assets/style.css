@@ -156,3 +156,8 @@ th.gh,td.gc{text-align:center;padding-left:4px;padding-right:4px}
 .sact.buy{background:#0b8a5a}.sact.sell{background:#d33a2c}.sact.review{background:#d9a21b}
 .srules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:12px 14px}.srules h4{margin:0 0 6px}.srules ul{margin:0;padding-left:18px;font-size:13px}
 .sigbadge{margin:8px 0;border-radius:8px;padding:8px 10px;font-size:13px;border:1px solid #e3e8ee}.sigbadge.op{background:#e6f6ec}.sigbadge.rv{background:#fff7e0}.sigbadge.cl{background:#fdeceb}
+
+/* NEW v2.7 */
+.spk{display:inline-block;margin-left:4px;font-size:10.5px;color:#0b6b47;background:#e3f4ec;border-radius:4px;padding:1px 5px;font-weight:700}
+.sbod{margin:12px;padding:12px 14px;border:1px solid #9fd8bd;background:#f1faf5;border-radius:10px;cursor:pointer}.sbod-h{font-weight:800;font-size:13px;margin-bottom:4px}.sbod-t{font-size:16px;margin-bottom:4px}.sbod-t .tk{font-weight:800}
+.snext{margin:14px 12px 6px;font-size:13px}.sgap{padding:10px 12px}

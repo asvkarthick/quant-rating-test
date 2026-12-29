@@ -249,7 +249,9 @@ def cmd_recommend(a):                                                # NEW v2.6
             show = ("today",) + (("open",) if a.open or not a.closed else ()) + (("closed",) if a.closed else ()) + ("summary",)
         meta_p = os.path.join(OUT_ROOT, m, "meta.json")
         day = None if a.replay else (json.load(open(meta_p)).get("as_of") if os.path.exists(meta_p) else None)
-        print(RC.report(m, led, ev, day=day, show=show, cur=cur))
+        cp = RC.candidates_path(m, OUT_ROOT)
+        cand = pd.read_csv(cp) if (os.path.exists(cp) and not a.replay) else None
+        print(RC.report(m, led, ev, day=day, show=show, cur=cur, candidates=cand))
         sel = led if (a.open == a.closed) else led[led["closed"].isna()] if a.open else led[led["closed"].notna()]
         frames.append(sel)
     if a.csv and frames:

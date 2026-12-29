@@ -739,17 +739,25 @@ def _demo():
 def test_signal_scenario_buy_review_sell_cooldown():
     led, ev = _demo().run(verbose=False)
     got = [(e.date, e.action, e.ticker) for _, e in ev.iterrows()]
-    assert got == [("2026-12-02", "BUY", "AAA"), ("2026-12-02", "BUY", "FFF"),
-                   ("2026-12-03", "REVIEW", "FFF"),
-                   ("2026-12-04", "SELL", "FFF"), ("2026-12-04", "BUY", "BBB"),
-                   ("2026-12-07", "REVIEW", "AAA"),
-                   ("2026-12-08", "SELL", "AAA"), ("2026-12-08", "BUY", "DDD")]
+    assert got == [("2026-12-01", "BUY", "AAA"), ("2026-12-02", "BUY", "BBB"), ("2026-12-03", "BUY", "CCC"),
+                   ("2026-12-04", "BUY", "AAA"),
+                   ("2026-12-07", "SELL", "AAA"), ("2026-12-07", "REVIEW", "BBB"), ("2026-12-07", "BUY", "CCC"),
+                   ("2026-12-08", "SELL", "BBB"), ("2026-12-08", "BUY", "EEE"),
+                   ("2026-12-09", "REVIEW", "CCC"), ("2026-12-09", "BUY", "FFF")]
+    buys = ev[ev.action == "BUY"]
+    assert buys.groupby("date").size().eq(1).all() and buys.date.nunique() == 7    # v2.7: one BUY every night
+    assert ev[ev.action == "SELL"].groupby("date").size().max() == 1
+    picks = [(e.ticker, e.pick, e.tier) for _, e in buys.iterrows()]
+    assert picks[0] == ("AAA", "new", "relaxed")                              # night 1: no history yet
+    assert picks[3] == ("AAA", "repeat", "full") and picks[4] == ("CCC", "repeat", "full")
+    assert len(led) == 5                                                      # repeats open nothing
     aaa = led[led.ticker == "AAA"].iloc[0]
-    assert aaa.close_reason == "rating Sell" and aaa.open_price == 102 and aaa.close_price == 95
-    assert aaa.open_return == pytest.approx(95 / 102 - 1) and aaa.bench_return == pytest.approx(5075 / 5020 - 1)
-    assert led[led.ticker == "FFF"].iloc[0].close_reason == "rating Strong Sell"
-    assert "FFF" not in set(led.loc[led.closed.isna(), "ticker"])          # cool-down
-    assert not ({"CCC", "EEE"} & set(led.ticker))                          # momentum C, Extreme vol
+    assert aaa.close_reason == "rating Strong Sell" and aaa.open_price == 100 and aaa.close_price == 95
+    assert aaa.bench_return == pytest.approx(5040 / 5000 - 1)
+    q = ev[(ev.ticker == "BBB") & (ev.action == "REVIEW")].iloc[0]
+    assert "waiting for confirmation" in q.reason                             # plain Sell needs 2 nights
+    assert led.set_index("ticker").at["BBB", "close_reason"] == "rating Sell 2 nights"
+    assert "DDD" not in set(led.ticker)                                       # momentum D
 
 
 def _frame(rows):
@@ -774,8 +782,14 @@ def test_buy_filters_and_missing_data():
 def test_caps_sector_limit_and_ranking():
     rows = {f"T{i:02d}": {"sector": "Energy" if i < 6 else "Utilities", "quant_score": 4.5 + i / 100} for i in range(12)}
     today = _frame(rows)
+    waiting = []
+    led1, _ = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), pd.DataFrame(columns=RC.EVENT_COLS), today, today,
+                      "2026-12-01", "us", 100.0, candidates_out=waiting)
+    assert list(led1.ticker) == ["T11"]                                     # v2.7 default: one BUY per night
+    assert [w["ticker"] for w in waiting][:3] == ["T10", "T09", "T08"] and waiting[0]["waiting_for"] == "daily limit"
+    c5 = RC.cfg({"buy": {"max_new_per_day": 5}})
     led, ev = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), pd.DataFrame(columns=RC.EVENT_COLS), today, today,
-                      "2026-12-01", "us", 100.0)
+                      "2026-12-01", "us", 100.0, c5)
     assert len(led) == 5                                                    # max_new_per_day
     assert (led.sector == "Energy").sum() <= 4
     assert list(led.ticker)[:4] == ["T11", "T10", "T09", "T08"]             # highest conviction first
@@ -789,15 +803,22 @@ def test_caps_sector_limit_and_ranking():
 def test_sell_variants_not_rated_confirm_and_vol_stop():
     E0 = pd.DataFrame(columns=RC.EVENT_COLS)
     day1 = _frame({"A": {}, "B": {}})
-    led, ev = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), E0, day1, day1, "2026-12-01", "us", 100.0)
-    # A disappears, B rated Sell but needs 2 nights
-    c = RC.cfg({"sell": {"confirm_days": {"Sell": 2, "Strong Sell": 1}}})
+    led, ev = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), E0, day1, day1, "2026-12-01", "us", 100.0,
+                      RC.cfg({"buy": {"max_new_per_day": 5}}))
+    # A disappears, B rated Sell: both need 2 nights (v2.7 defaults)
+    c = RC.cfg({"sell": {"max_per_day": None}})
     day2 = _frame({"B": {"quant_rating": "Sell", "quant_score": 2.0}})
     l2, e2 = RC.step(led, ev, day2, day1, "2026-12-02", "us", 101.0, c, {"B": 1})
-    assert l2.set_index("ticker").at["A", "close_reason"] == "not rated any more"
-    assert l2.set_index("ticker").at["B", "status"] == "review"
+    q2 = l2.set_index("ticker")
+    assert q2.at["A", "status"] == "review" and q2.at["A", "review_reason"].startswith("not rated tonight")
+    assert q2.at["B", "status"] == "review" and not len(e2[e2.action == "SELL"])
     l3, e3 = RC.step(l2, e2, day2, day2, "2026-12-03", "us", 102.0, c, {"B": 2})
-    assert l3.set_index("ticker").at["B", "close_reason"] == "rating Sell 2 nights"
+    q3 = l3.set_index("ticker")
+    assert q3.at["B", "close_reason"] == "rating Sell 2 nights"
+    assert q3.at["A", "close_reason"] == "not rated any more (2 nights)"
+    one = RC.cfg({"sell": {"confirm_days": {"Sell": 1, "Strong Sell": 1}, "not_rated_nights": 1}})
+    l6, _ = RC.step(led, ev, day2, day1, "2026-12-02", "us", 101.0, one, {"B": 1})
+    assert l6.set_index("ticker").at["A", "close_reason"] == "not rated any more"   # old behaviour
     # volatility stop
     cv = RC.cfg({"sell": {"vol_stop_k": 2.5}})
     l4, e4 = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), E0, _frame({"C": {"price": 100.0}}), _frame({"C": {}}),
@@ -812,7 +833,9 @@ def test_update_is_idempotent_and_rewinds(tmp_path):
         E.run_nightly("in", offline=True, as_of=d, limit=40, out_root=str(out), history_root=str(hist), etfs=False)
     a = pd.read_csv(out / "in" / "recommendations.csv")
     e = pd.read_csv(out / "in" / "signals.csv")
-    assert len(a) > 0 and (a.opened == "2026-12-15").all()               # 12-14 had no earlier history
+    assert sorted(a.opened) == ["2026-12-14", "2026-12-15"]              # v2.7: one BUY of the day each night
+    b1 = e[(e.action == "BUY") & (e.date == "2026-12-14")].iloc[0]
+    assert b1.tier != "full"                                             # 12-14 had no history: looser tier
     E.run_nightly("in", offline=True, as_of="2026-12-15", limit=40, out_root=str(out), history_root=str(hist), etfs=False)
     pd.testing.assert_frame_equal(a, pd.read_csv(out / "in" / "recommendations.csv"))
     pd.testing.assert_frame_equal(e, pd.read_csv(out / "in" / "signals.csv"))
@@ -859,7 +882,7 @@ def test_sell_after_reload_from_csv(tmp_path):
     for d in ("2026-12-14", "2026-12-15"):
         E.run_nightly("in", offline=True, as_of=d, limit=40, out_root=str(out), history_root=str(hist), etfs=False)
     led, _ = RC.load_ledger("in", str(out))
-    t = led.iloc[0].ticker
+    t = led[led.opened == "2026-12-15"].iloc[0].ticker
     r = pd.read_csv(out / "in" / "latest_ratings.csv", index_col=0)
     r.loc[t, ["quant_rating", "quant_score"]] = ["Strong Sell", 1.2]       # downgrade the next night
     r["price"] = r["price"] * 1.02
@@ -867,7 +890,8 @@ def test_sell_after_reload_from_csv(tmp_path):
     row = led2.set_index("ticker").loc[t]
     assert row.status == "closed" and row.close_reason == "rating Strong Sell" and row.closed == "2026-12-16"
     assert row.open_return == pytest.approx(0.02, abs=1e-9)
-    assert list(ev2[ev2.date == "2026-12-16"].action) == ["SELL"]
+    acts = list(ev2[ev2.date == "2026-12-16"].action)
+    assert acts.count("SELL") == 1 and acts.count("BUY") <= 1                 # v2.7: max one of each
     led3, _ = RC.load_ledger("in", str(out))                               # round trip
     assert led3.set_index("ticker").at[t, "close_reason"] == "rating Strong Sell"
 
@@ -907,3 +931,101 @@ def test_older_data_keeps_previous_results_and_ledger(tmp_path, monkeypatch):
     # the signal step on its own also refuses to rewind
     led, ev = RC.update("in", str(out), str(hist), day="2026-12-17")
     assert (out / "in" / "recommendations.csv").read_text() == before
+
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.7: at most one BUY and one SELL per night
+# ---------------------------------------------------------------------------
+def _open_all(tickers, rules=None):
+    day = _frame({t: {} for t in tickers})
+    return RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), pd.DataFrame(columns=RC.EVENT_COLS), day, day,
+                   "2026-12-01", "us", 100.0, rules or RC.cfg({"buy": {"max_new_per_day": 10, "max_per_sector": 10}}))
+
+
+def test_one_sell_per_night_worst_first_and_queue():
+    led, ev = _open_all(["A", "B", "C", "D"])
+    assert len(led) == 4
+    n2 = _frame({"A": {"quant_rating": "Sell", "quant_score": 2.3}, "B": {"quant_rating": "Strong Sell", "quant_score": 1.4},
+                 "C": {"quant_rating": "Sell", "quant_score": 2.0}, "D": {}})
+    st = {"A": 2, "B": 1, "C": 2}                                               # Sell held 2 nights
+    l2, e2 = RC.step(led, ev, n2, n2, "2026-12-02", "us", 101.0, RC.cfg(), st)
+    t2 = e2[e2.date == "2026-12-02"]
+    assert list(t2[t2.action == "SELL"].ticker) == ["B"]                       # Strong Sell first
+    q = l2.set_index("ticker")
+    assert q.at["A", "status"] == "review" and q.at["A", "review_reason"].startswith("SELL queued")
+    assert q.at["C", "status"] == "review"
+    assert set(t2[t2.action == "REVIEW"].ticker) == {"A", "C"}
+    l3, e3 = RC.step(l2, e2, n2, n2, "2026-12-03", "us", 102.0, RC.cfg(), st)
+    t3 = e3[e3.date == "2026-12-03"]
+    assert list(t3[t3.action == "SELL"].ticker) == ["C"]                       # then the lower score (2.0)
+    assert list(t3[t3.action == "BUY"].ticker) == ["D"]                        # the daily BUY: D again
+    l4, e4 = RC.step(l3, e3, n2, n2, "2026-12-04", "us", 103.0, RC.cfg(), st)
+    assert list(e4[(e4.date == "2026-12-04") & (e4.action == "SELL")].ticker) == ["A"]
+    # a queued stock that recovers is simply kept
+    n5 = _frame({"A": {"quant_rating": "Sell", "quant_score": 2.3}, "C": {"quant_rating": "Sell", "quant_score": 2.0}, "D": {}})
+    l5, e5 = RC.step(l2, e2, n5.assign(quant_rating=["Buy", "Sell", "Strong Buy"], quant_score=[4.1, 2.0, 4.7]), n2,
+                     "2026-12-03", "us", 102.0, RC.cfg(), {"C": 2})
+    assert l5.set_index("ticker").at["A", "status"] == "open"
+
+
+def test_daily_buy_new_repeat_and_tiers():
+    E0, L0 = pd.DataFrame(columns=RC.EVENT_COLS), pd.DataFrame(columns=RC.LEDGER_COLS)
+    day = _frame({"A": {"quant_score": 4.9}, "B": {"quant_score": 4.6}})
+    l1, e1 = RC.step(L0, E0, day, day, "2026-12-01", "us", 100.0)
+    assert list(e1.ticker) == ["A"] and e1.iloc[0].pick == "new" and e1.iloc[0].tier == "full"
+    l2, e2 = RC.step(l1, e1, day, day, "2026-12-02", "us", 100.0)
+    t2 = e2[e2.date == "2026-12-02"]
+    assert list(t2.ticker) == ["B"] and t2.iloc[0].pick == "new"              # a new stock beats a repeat
+    l3, e3 = RC.step(l2, e2, day, day, "2026-12-03", "us", 101.0)
+    t3 = e3[e3.date == "2026-12-03"]
+    assert list(t3.ticker) == ["A"] and t3.iloc[0].pick == "repeat" and len(l3) == 2   # nothing new: same stock again
+    assert t3.iloc[0].reason.startswith("repeat: still the top pick") and t3.iloc[0]["return"] == pytest.approx(0)
+    # list full: the best new stock waits, the best held stock is bought again
+    full = RC.cfg({"buy": {"max_open": 2}})
+    d4 = _frame({"A": {"quant_score": 4.9}, "B": {"quant_score": 4.6}, "C": {"quant_score": 4.95}})
+    w = []
+    _, e4 = RC.step(l2, e2, d4, d4, "2026-12-03", "us", 101.0, full, candidates_out=w)
+    t4 = e4[e4.date == "2026-12-03"]
+    assert list(t4.ticker) == ["A"] and t4.iloc[0].pick == "repeat"
+    assert w[0]["ticker"] == "C" and w[0]["waiting_for"] == "portfolio full"
+    # nothing passes the full rules -> relaxed (Buy, momentum C) -> fallback (Buy, any momentum / volatility)
+    d5 = _frame({"X": {"quant_rating": "Buy", "quant_score": 3.9, "momentum_grade": "C"},
+                 "Y": {"quant_rating": "Hold", "quant_score": 3.2}})
+    _, e5 = RC.step(L0, E0, d5, d5, "2026-12-01", "us", 100.0)
+    assert list(e5.ticker) == ["X"] and e5.iloc[0].tier == "relaxed" and e5.iloc[0].reason.startswith("relaxed rules")
+    d6 = _frame({"X": {"quant_rating": "Buy", "quant_score": 3.9, "momentum_grade": "D", "vol_regime": "Extreme"}})
+    _, e6 = RC.step(L0, E0, d6, None, "2026-12-01", "us", 100.0)
+    assert list(e6.ticker) == ["X"] and e6.iloc[0].tier == "fallback"
+    d7 = _frame({"Y": {"quant_rating": "Hold", "quant_score": 3.2}})
+    _, e7 = RC.step(L0, E0, d7, d7, "2026-12-01", "us", 100.0)
+    assert not len(e7)                                                         # never a BUY below "Buy"
+    off = RC.cfg({"buy": {"daily_pick": False}})
+    _, e8 = RC.step(l2, e2, day, day, "2026-12-03", "us", 101.0, off)
+    assert not len(e8[e8.date == "2026-12-03"])                               # v2.6-style: no repeats or tiers
+
+
+def test_sell_only_when_clearly_bad():
+    led, ev = _open_all(["A", "B", "C"])
+    n2 = _frame({"A": {"quant_rating": "Hold", "quant_score": 3.0}, "B": {"vol_regime": "Extreme"},
+                 "C": {"quant_rating": "Sell", "quant_score": 2.2}})
+    l2, e2 = RC.step(led, ev, n2, n2, "2026-12-02", "us", 101.0, RC.cfg(), {"C": 1})
+    assert not len(e2[e2.action == "SELL"]) and set(l2[l2.status == "review"].ticker) == {"A", "B", "C"}
+    l3, e3 = RC.step(l2, e2, n2, n2, "2026-12-03", "us", 101.0, RC.cfg(), {"C": 2})
+    assert list(e3[(e3.date == "2026-12-03") & (e3.action == "SELL")].ticker) == ["C"]
+
+
+def test_candidates_file_site_payload_and_rules(tmp_path):
+    out, hist, site = tmp_path / "out", tmp_path / "hist", tmp_path / "site"
+    for d in ("2026-12-14", "2026-12-15"):
+        E.run_nightly("us", offline=True, as_of=d, limit=80, out_root=str(out), history_root=str(hist), etfs=False)
+    ev = pd.read_csv(out / "us" / "signals.csv")
+    assert (ev[ev.action == "BUY"].groupby("date").size() == 1).all() and ev[ev.action == "BUY"].date.nunique() == 2
+    c = pd.read_csv(out / "us" / "candidates.csv")
+    assert {"ticker", "conviction", "waiting_for", "date"} <= set(c.columns)
+    W.build_site(str(site), markets=["us"], out_root=str(out), history_root=str(hist))
+    p = json.loads((site / "data" / "signals_us.js").read_text().split("=", 2)[2].rstrip(";\n"))
+    assert "next" in p and len(p["next"]) == min(10, len(c))
+    assert any("1 sell per night" in x for x in p["rules"]["sell"])
+    assert any("one BUY of the day" in x for x in p["rules"]["buy"])
+    assert {"pk", "tr"} <= set(p["events"][0])

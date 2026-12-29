@@ -301,6 +301,10 @@
   }
   function moneyS(v, cur) { return v == null ? "–" : (cur === "INR" ? "₹" : "$") + fmtNum(v, 2); }
   function actChip(a) { return '<span class="sact ' + a.toLowerCase() + '">' + a + "</span>"; }
+  function pickTag(e) {                                                  /* NEW v2.7 */
+    if (e.a !== "BUY" || !e.pk) return "";
+    return '<span class="spk">' + (e.pk === "repeat" ? "again" : "new") + (e.tr && e.tr !== "full" ? " · " + esc(e.tr) : "") + "</span>";
+  }
   function sigBadge(t, cur) {
     var p = (window.QR_SIG || {})[S.market]; if (!p) return "";
     var o = p.open.filter(function (x) { return x.t === t; })[0];
@@ -328,13 +332,29 @@
       kp(s.avg_excess == null ? "–" : pctS(s.avg_excess), "vs index (closed)") + kp(s.open_avg_return == null ? "–" : pctS(s.open_avg_return), "avg open return") + "</div>" +
       '<div class="svtabs">' + views.map(function (v) { return '<button data-v="' + v[0] + '"' + (SIGV === v[0] ? ' class="on"' : "") + ">" + v[1] + "</button>"; }).join("") + "</div>";
     var evRow = function (e) {
-      return '<tr data-t="' + esc(e.t) + '"><td>' + esc(fmtD(e.d)) + "</td><td>" + actChip(e.a) + '</td><td><span class="tk">' + esc(e.t.replace(/\.NS$/, "")) + '</span><span class="nm">' + esc(e.n) +
+      return '<tr data-t="' + esc(e.t) + '"><td>' + esc(fmtD(e.d)) + "</td><td>" + actChip(e.a) + pickTag(e) + '</td><td><span class="tk">' + esc(e.t.replace(/\.NS$/, "")) + '</span><span class="nm">' + esc(e.n) +
         "</span></td><td>" + badge(e.r) + '</td><td class="num">' + (e.sc == null ? "–" : e.sc.toFixed(2)) + '</td><td class="num">' + moneyS(e.p, cur) +
-        '</td><td class="num">' + (e.a === "BUY" ? "" : pctS(e.ret)) + '</td><td class="swhy">' + esc(e.why) + "</td></tr>";
+        '</td><td class="num">' + (e.a === "BUY" && e.pk !== "repeat" ? "" : pctS(e.ret)) + '</td><td class="swhy">' + esc(e.why) + "</td></tr>";
     };
     var evHead = '<tr><th>Date</th><th>Signal</th><th>Stock</th><th>Rating</th><th class="num">Score</th><th class="num">Price</th><th class="num">Return</th><th>Reason</th></tr>';
     var body = "";
-    if (SIGV === "tonight") body = tonight.length ? '<table class="stab">' + evHead + tonight.map(evRow).join("") + "</table>" : '<p class="sub">No new signals on ' + esc(fmtD(p.asof)) + ".</p>";
+    if (SIGV === "tonight") {
+      var bod = tonight.filter(function (e) { return e.a === "BUY"; })[0];   /* NEW v2.7: BUY of the day */
+      if (bod) body += '<div class="sbod" data-t="' + esc(bod.t) + '"><div class="sbod-h">' + actChip("BUY") + " BUY of the day · " + esc(fmtD(p.asof)) + "</div>" +
+        '<div class="sbod-t"><span class="tk">' + esc(bod.t.replace(/\.NS$/, "")) + '</span> <span class="nm">' + esc(bod.n) + "</span> " + badge(bod.r) +
+        " " + (bod.sc == null ? "" : bod.sc.toFixed(2)) + " · " + moneyS(bod.p, cur) + "</div>" +
+        '<div class="sub">' + (bod.pk === "repeat" ? "" : "New pick: added to the open list. ") +
+        (bod.tr && bod.tr !== "full" ? "Chosen with the " + esc(bod.tr) + " rules because no stock passed the full rules tonight. " : "") + esc(bod.why) + "</div></div>";
+      body += tonight.length ? '<table class="stab">' + evHead + tonight.map(evRow).join("") + "</table>" : '<p class="sub sgap">No new signals on ' + esc(fmtD(p.asof)) + ".</p>";
+      if (p.next && p.next.length) {                                        /* NEW v2.7: next in line */
+        body += '<h4 class="snext">Also passed every buy filter, waiting (one BUY per night)</h4><table class="stab"><tr><th>#</th><th>Stock</th><th class="num">Score</th>' +
+          '<th class="num">Conviction</th><th class="num">Price</th><th>Waiting for</th></tr>' + p.next.map(function (c, k) {
+            return '<tr data-t="' + esc(c.t) + '"><td>' + (k + 1) + '</td><td><span class="tk">' + esc(c.t.replace(/\.NS$/, "")) + '</span><span class="nm">' + esc(c.n) + "</span></td>" +
+              '<td class="num">' + (c.sc == null ? "–" : c.sc.toFixed(2)) + '</td><td class="num">' + (c.cv == null ? "–" : c.cv.toFixed(2)) + '</td><td class="num">' + moneyS(c.p, cur) +
+              "</td><td>" + esc(c.w) + "</td></tr>";
+          }).join("") + "</table>";
+      }
+    }
     else if (SIGV === "events") body = '<table class="stab">' + evHead + p.events.map(evRow).join("") + "</table>";
     else if (SIGV === "open" || SIGV === "closed") {
       var list = SIGV === "open" ? p.open : p.closed;
@@ -354,7 +374,7 @@
     }
     box.innerHTML = html + '<div class="swrap">' + body + "</div>";
     Array.prototype.forEach.call(box.querySelectorAll(".svtabs button"), function (b) { b.onclick = function () { SIGV = b.dataset.v; renderSignals(); }; });
-    Array.prototype.forEach.call(box.querySelectorAll("tr[data-t]"), function (tr) { tr.onclick = function () { openDetail(tr.dataset.t); }; });
+    Array.prototype.forEach.call(box.querySelectorAll("tr[data-t], .sbod[data-t]"), function (tr) { tr.onclick = function () { openDetail(tr.dataset.t); }; });
   }
 
   function showDrawer(t) {                                             /* NEW (shared) */

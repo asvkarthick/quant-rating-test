@@ -214,17 +214,31 @@ RECOMMEND = {
         "max_vol_1y": None,               # e.g. 0.60 for an absolute cap
         "earnings_blackout_days": 5,      # skip if a report is due within N days (v2.5)
         "confirm_days": 2,                # rating held N nights in a row
-        "max_new_per_day": 5,
+        "max_new_per_day": 1,             # CHANGED v2.7: one BUY per night (was 5)
+        "daily_pick": True,               # NEW v2.7: always issue one BUY of the day (see "pick_tiers")
         "max_open": 20,
         "max_per_sector": 4,
         "cooldown_days": 10,              # no re-buy within N days of a sell
     },
     "sell": {
         "ratings": ["Sell", "Strong Sell"],
-        "confirm_days": {"Sell": 1, "Strong Sell": 1},   # 2 = only after two nights in a row
+        "confirm_days": {"Sell": 2, "Strong Sell": 1},   # CHANGED v2.7: plain Sell must hold 2 nights (was 1)
+        "not_rated_nights": 2,            # NEW v2.7: missing data must last 2 nights before a SELL
         "review_ratings": ["Hold"],       # keep, but flag REVIEW
         "review_regimes": ["Extreme"],
         "vol_stop_k": None,               # e.g. 2.5: sell if price < high since entry by 2.5 sigma
+        "max_per_day": 1,                 # NEW v2.7: one SELL per night; extra sells wait (worst first)
     },
+    # NEW v2.7: the BUY of the day. Tier by tier, the best NEW stock with room in the list is bought;
+    # if none, the best stock ALREADY in the list that passes the same tier is bought again (repeat).
+    # "full" = the buy rules above; the next tiers relax them only when nothing passes.
+    "pick_tiers": [
+        ["full", {}],
+        ["relaxed", {"ratings": ["Strong Buy", "Buy"], "min_score": 3.5, "confirm_days": 1,
+                     "min_momentum": "C", "max_vol_sector_pct": 90}],
+        ["fallback", {"ratings": ["Strong Buy", "Buy"], "min_score": 3.5, "confirm_days": 1,
+                      "min_momentum": None, "exclude_regimes": [], "max_vol_sector_pct": None,
+                      "earnings_blackout_days": None}],
+    ],
     "rank": {"score": 1.0, "momentum": 0.5, "vol_penalty": 0.5},
 }
