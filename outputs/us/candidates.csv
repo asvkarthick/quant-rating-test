@@ -1,7 +1,7 @@
 ticker,name,sector,quant_score,conviction,price,waiting_for,reason,date
-NUE,Nucor,Materials,4.83,5.069,283.85,portfolio full,Strong Buy 4.83 2 nights · momentum A+ · vol 34% (50th pct) Elevated · earnings in 29d,2026-12-29
-CBOE,Cboe Global Markets,Financials,4.79,4.879,379.87,portfolio full,Strong Buy 4.79 2 nights · momentum A+ · vol 37% (80th pct) Normal · earnings in 38d,2026-12-29
-BR,Broadridge Financial Solutions,Industrials,4.53,4.735,198.06,portfolio full,Strong Buy 4.53 2 nights · momentum A- · vol 31% (44th pct) Normal · earnings in 35d,2026-12-29
-TPR,"Tapestry, Inc.",Consumer Discretionary,4.78,4.716,133.83,portfolio full,Strong Buy 4.78 2 nights · momentum B- · vol 42% (76th pct) Normal · earnings in 37d,2026-12-29
-SPG,Simon Property Group,Real Estate,4.51,4.714,225.13,portfolio full,Strong Buy 4.51 2 nights · momentum B- · vol 20% (17th pct) Calm · earnings in 34d,2026-12-29
-HPE,Hewlett Packard Enterprise,Information Technology,4.63,4.699,49.1,portfolio full,Strong Buy 4.63 2 nights · momentum B+ · vol 67% (67th pct) Elevated · earnings in 63d,2026-12-29
+NUE,Nucor,Materials,4.79,5.03,278.15,portfolio full,Strong Buy 4.79 2 nights · momentum A+ · vol 34% (50th pct) Elevated · earnings in 28d,2026-12-30
+BR,Broadridge Financial Solutions,Industrials,4.65,4.855,196.99,portfolio full,Strong Buy 4.65 2 nights · momentum A- · vol 31% (44th pct) Normal · earnings in 34d,2026-12-30
+SPG,Simon Property Group,Real Estate,4.61,4.846,221.99,portfolio full,Strong Buy 4.61 2 nights · momentum B- · vol 20% (17th pct) Normal · earnings in 33d,2026-12-30
+CBOE,Cboe Global Markets,Financials,4.72,4.813,382.36,portfolio full,Strong Buy 4.72 2 nights · momentum A+ · vol 37% (80th pct) Normal · earnings in 37d,2026-12-30
+TPR,"Tapestry, Inc.",Consumer Discretionary,4.72,4.65,132.41,portfolio full,Strong Buy 4.72 2 nights · momentum B- · vol 42% (76th pct) Normal · earnings in 36d,2026-12-30
+HPE,Hewlett Packard Enterprise,Information Technology,4.58,4.637,49.44,portfolio full,Strong Buy 4.58 2 nights · momentum B+ · vol 67% (67th pct) Normal · earnings in 62d,2026-12-30
