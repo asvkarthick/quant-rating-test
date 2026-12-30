@@ -79,6 +79,48 @@ def beta(returns, bench_returns, n=TD):
     return float(j.iloc[:, 0].cov(j.iloc[:, 1]) / j.iloc[:, 1].var())
 
 
+def bollinger_series(close, n=None, k=None):
+    """NEW v2.8: Bollinger bands -> DataFrame(mid, upper, lower, pct_b, width).
+    mid = n-day simple moving average, bands = mid +/- k * n-day standard deviation
+    (population, ddof=0, as in Bollinger's definition), %B = (P - lower) / (upper - lower),
+    width (bandwidth) = (upper - lower) / mid."""
+    from . import config as C
+    n = n or C.BOLLINGER["n"]
+    k = C.BOLLINGER["k"] if k is None else k
+    c = pd.Series(close, dtype=float).dropna()
+    mid = c.rolling(n).mean()
+    sd = c.rolling(n).std(ddof=0)
+    up, lo = mid + k * sd, mid - k * sd
+    rng = (up - lo).replace(0, np.nan)
+    return pd.DataFrame({"mid": mid, "upper": up, "lower": lo,
+                         "pct_b": (c - lo) / rng, "width": rng / mid})
+
+
+def bollinger_metrics(close):
+    """NEW v2.8: last %B, bandwidth, bandwidth percentile over the lookback and a state label:
+    'Above upper' (%B > 1), 'Below lower' (%B < 0), 'Squeeze' (bandwidth in the lowest
+    squeeze_pct % of the lookback), otherwise 'Inside'."""
+    from . import config as C
+    nan = float("nan")
+    out = {"bb_pct_b": nan, "bb_width": nan, "bb_width_pct": nan, "bb_state": ""}
+    b = bollinger_series(close).dropna()
+    if len(b) < 5:
+        return out
+    last = b.iloc[-1]
+    w = b["width"].iloc[-C.BOLLINGER["lookback"]:]
+    wp = float((w <= last["width"]).mean() * 100) if len(w) >= 20 else nan
+    state = "Inside"
+    if last["pct_b"] > 1:
+        state = "Above upper"
+    elif last["pct_b"] < 0:
+        state = "Below lower"
+    elif not math.isnan(wp) and wp <= C.BOLLINGER["squeeze_pct"]:
+        state = "Squeeze"
+    out.update({"bb_pct_b": float(last["pct_b"]), "bb_width": float(last["width"]),
+                "bb_width_pct": wp, "bb_state": state})
+    return out
+
+
 def close_vol_metrics(close, bench=None):
     """Volatility metrics from daily closes (the nightly job's 2-year adjusted prices)."""
     r = _log_returns(close)
@@ -88,6 +130,7 @@ def close_vol_metrics(close, bench=None):
         "hv_20d": hv(r, 20), "hv_60d": hv(r, 60), "vol_1y": hv(r, TD),
         "downside_dev_1y": downside_deviation(r), "max_dd_1y": max_drawdown(close),
         "beta_1y": beta(r, br), "hv20_pct": pct, "vol_regime": regime(pct),
+        **bollinger_metrics(close),                                   # NEW v2.8
     }
 
 

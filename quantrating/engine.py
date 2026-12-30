@@ -14,7 +14,8 @@ from .data import (fetch_etfs, fetch_market, load_etf_universe, load_fundamental
                    synthetic_market, synthetic_record, close_series, fnum)
 from . import etf as ETF
 from .metrics import build_metric_table, sector_for
-from .scoring import grade_rank, score_universe
+from .scoring import apply_hysteresis, grade_rank, score_universe   # CHANGED v2.8
+from . import __version__
 
 OUT_ROOT = os.path.join(C.ROOT, "outputs")
 HISTORY_ROOT = os.path.join(C.ROOT, "history")
@@ -84,7 +85,33 @@ def rate_market(market, targets, scope="sector", offline=False, snapshot=None,
 # ---------------------------------------------------------------------------
 HISTORY_COLS = ["quant_score", "quant_rating"] + [f + "_grade" for f in C.FACTOR_NAMES] + ["vol_1y"]   # CHANGED v2.4: + vol_1y
 # NEW v2.6: kept when present, so returns can be measured and the signals replayed from history
-HISTORY_EXTRA = ["price", "market_cap", "sector", "momentum", "vol_regime", "vol_sector_pct", "days_to_earnings"]
+HISTORY_EXTRA = ["price", "market_cap", "sector", "momentum", "vol_regime", "vol_sector_pct", "days_to_earnings",
+                 "quant_rating_raw", "rating_held", "bb_state"]          # CHANGED v2.8: + raw rating, Bollinger
+
+
+def previous_history(market, as_of, history_root):
+    """NEW v2.8 (S2): the latest history frame dated before `as_of` (or None)."""
+    import glob
+    files = sorted(f for f in glob.glob(os.path.join(history_root, market, "*.csv"))
+                   if os.path.basename(f)[:10] < as_of)
+    if not files:
+        return None
+    try:
+        return pd.read_csv(files[-1], index_col=0)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def save_benchmark(market, as_of, close, out_root):
+    """NEW v2.8 (S1): keep one benchmark close per rating date (outputs/<m>/benchmark.csv),
+    so the research harness can measure returns against the index."""
+    if close is None or close != close:
+        return
+    p = os.path.join(out_root, market, "benchmark.csv")
+    df = pd.read_csv(p, index_col=0) if os.path.exists(p) else pd.DataFrame(columns=["close"])
+    df.loc[as_of, "close"] = float(close)
+    df.index.name = "date"
+    df.sort_index().to_csv(p)
 
 
 def add_days_to_earnings(res, as_of):
@@ -166,7 +193,9 @@ def run_nightly(market, offline=False, as_of=None, universe_path=None, limit=Non
             f"[{market}] only {len(mt)}/{len(uni)} stocks downloaded (< {min_coverage:.0%}); "
             "Yahoo is probably rate-limiting. Keeping the previous results.")
     res, pct = score_universe(mt, require_analysts=mk["require_analysts"])
+    comp_stats = dict(res.attrs)
     add_days_to_earnings(res, as_of)                           # NEW v2.5
+    res = apply_hysteresis(res, previous_history(market, as_of, history_root))   # NEW v2.8 (S2)
 
     od = os.path.join(out_root, market)
     os.makedirs(od, exist_ok=True)
@@ -177,7 +206,10 @@ def run_nightly(market, offline=False, as_of=None, universe_path=None, limit=Non
         json.dump({"market": market, "as_of": as_of, "source": source,
                    "generated": datetime.now().isoformat(timespec="seconds"),
                    "n_universe": int(len(uni)), "n_rated": int(res["eligible"].sum()),
-                   "bench_close": float(bench.iloc[-1]) if len(bench) else None}, f)   # NEW v2.6
+                   "bench_close": float(bench.iloc[-1]) if len(bench) else None,   # NEW v2.6
+                   "comp_mean": comp_stats.get("comp_mean"), "comp_sd": comp_stats.get("comp_sd"),  # NEW v2.8
+                   "n_held": int(res["rating_held"].sum()), "version": __version__}, f)
+    save_benchmark(market, as_of, float(bench.iloc[-1]) if len(bench) else None, out_root)   # NEW v2.8
     hd = os.path.join(history_root, market)
     os.makedirs(hd, exist_ok=True)
     res[HISTORY_COLS + [c for c in HISTORY_EXTRA if c in res.columns]].to_csv(
@@ -194,6 +226,11 @@ def run_nightly(market, offline=False, as_of=None, universe_path=None, limit=Non
     if etfs:                                                   # NEW: ETF ratings
         run_etfs(market, res, as_of, offline=offline, max_age_days=max_age_days,
                  out_root=out_root, history_root=history_root, stock_universe=uni)
+    try:                                                       # NEW v2.8 (S1): research report
+        from . import research as RS
+        RS.write_report(market, out_root, history_root)
+    except Exception as e:  # noqa: BLE001
+        log(f"[{market}] research report failed: {e}")
     return res
 
 

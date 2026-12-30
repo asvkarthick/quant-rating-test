@@ -23,7 +23,7 @@
 </table>
 
 <h2>2. Percentiles and grades</h2>
-<p>Each metric gets a percentile from 0 to 100, where 100 is best. The percentile is <b>75% against the stock's sector and 25% against the whole market</b>. Sectors with fewer than 8 stocks lean more on the market percentile. Extreme values are trimmed at the 5th and 95th percentile first. A factor's score is the average of its metric percentiles, ranked again and mapped to a grade:</p>
+<p>Each metric gets a percentile from 0 to 100, where 100 is best. The percentile is <b>75% against the stock's sector and 25% against the whole market</b>. Sectors with fewer than 8 stocks lean more on the market percentile. <b>New in v2.8:</b> the stock is also compared with its <b>industry</b> (e.g. semiconductors, not all of tech), with weight n/(n+20) for an industry of n stocks: an industry of 20 counts half, a 3-stock industry only 13%. Extreme values are trimmed at the 5th and 95th percentile first. A factor's score is the average of its metric percentiles, ranked again and mapped to a grade:</p>
 <table><tr><th>Pct ≥</th><td>97</td><td>90</td><td>83</td><td>75</td><td>65</td><td>55</td><td>45</td><td>35</td><td>25</td><td>15</td><td>8</td><td>3</td><td>0</td></tr>
 <tr><th>Grade</th><td>A+</td><td>A</td><td>A-</td><td>B+</td><td>B</td><td>B-</td><td>C+</td><td>C</td><td>C-</td><td>D+</td><td>D</td><td>D-</td><td>F</td></tr></table>
 
@@ -38,6 +38,8 @@ score     = 3 + 2 × tanh(0.78 × z-score of composite)     (always between 1 an
 <tr><th>Rating</th><td>Strong Buy</td><td>Buy</td><td>Hold</td><td>Sell</td><td>Strong Sell</td></tr></table>
 <p>A stock needs at least 3 graded factors to be rated. US stocks also need at least one covering analyst. Indian stocks often have no estimate data on Yahoo, so the weights are re-spread over the factors that are available.</p>
 
+<h3>Stable ratings and explanations (v2.8)</h3>
+<p>A rating only changes once the score is more than 0.10 past the band edge (<b>hysteresis</b>), so a stock hovering at 3.49–3.51 no longer flips between Hold and Buy every night; the table marks such a kept rating with ≈. Caps and Not Rated apply at once. Each stock page has a <b>Why this score</b> waterfall: every factor adds (weight share) × (percentile − 50) to an average stock's 50, then the risk and size adjustments, then the comparison with the market. The <b>Research</b> tab measures whether the score has predicted returns (rank IC, quintiles, returns by rating).</p>
 <h2>4. Nasdaq-100 (QQQ holdings)</h2>
 <p>The US universe is the S&amp;P 500 <b>plus every Nasdaq-100 member</b> (518 stocks). Nasdaq-100 names that are not in the S&amp;P 500, such as ASML, ARM, MELI, SHOP and PDD, are graded against their GICS sector peers in the same universe. Use the <i>index</i> filter to see only the Nasdaq-100. Members carry an <span class="ix">NDX</span> tag.</p>
 

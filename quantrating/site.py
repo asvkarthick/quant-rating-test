@@ -48,6 +48,29 @@ def _earn_fields(r):
             "ee": 1 if ee is True or str(ee) == "True" else (0 if ee is False or str(ee) == "False" else None)}
 
 
+def _explain_fields(r):
+    """NEW v2.8 (S3): xp = {c: factor contributions, ra: risk adj, sa: size adj, cm: composite, z}.
+    NEW v2.8 (S2): rr = rating from today's score alone, hd = 1 when hysteresis held the rating.
+    NEW v2.8: bb = [%B, bandwidth, bandwidth percentile, state]."""
+    from .explain import contributions
+    get = r.get if hasattr(r, "get") else (lambda k, d=None: d)
+    c = contributions(r)
+    out = {}
+    if c:
+        out["xp"] = {"c": [_num(c.get(f), 2) for f in C.FACTOR_NAMES], "ra": _num(get("risk_adj"), 2),
+                     "sa": _num(get("size_adj"), 2), "cm": _num(get("composite"), 2), "z": _num(get("z"), 3)}
+    rr = get("quant_rating_raw")
+    if isinstance(rr, str):
+        out["rr"] = rr
+    hd = get("rating_held")
+    if hd is True or str(hd) == "True":
+        out["hd"] = 1
+    st = get("bb_state")
+    if isinstance(st, str) and st:
+        out["bb"] = [_num(get("bb_pct_b"), 3), _num(get("bb_width"), 4), _num(get("bb_width_pct"), 0), st]
+    return out
+
+
 def load_history(market, days=365, history_root=None):
     files = sorted(glob.glob(os.path.join(history_root or HISTORY_ROOT, market, "*.csv")))[-days:]
     frames = {}
@@ -93,7 +116,7 @@ def market_payload(market, out_root=None, history_root=None, days=365):
         rows.append({
             "t": tk, "n": str(r["name"]), "s": str(r["sector"]),
             "x": str(r["indices"]) if "indices" in r and isinstance(r["indices"], str) else "",  # NEW
-            **_vol_fields(r), **_earn_fields(r),                                              # NEW v2.4 / v2.5
+            **_vol_fields(r), **_earn_fields(r), **_explain_fields(r),                        # v2.4 / v2.5 / v2.8
             "i": "" if pd.isna(r.get("industry")) else str(r.get("industry")),
             "px": _num(r["price"], 2), "mc": _num(r["market_cap"], 0),
             "sc": _num(r["quant_score"], 2), "r": rating,
@@ -114,8 +137,13 @@ def market_payload(market, out_root=None, history_root=None, days=365):
     mk = C.MARKETS[market]
     meta.update({"name": mk["name"], "benchmark": mk["benchmark_name"],
                  "currency": mk["currency"], "prev_date": prev_date})
+    meta.setdefault("comp_mean", _num(res["composite"].mean(), 3))           # NEW v2.8 (S3)
+    meta.setdefault("comp_sd", _num(res["composite"].std(ddof=0), 3))
+    meta.update({"score_k": C.SCORE_K, "hold_cap": C.HOLD_CAP, "hysteresis": C.RATING_HYSTERESIS,
+                 "industry_k": C.INDUSTRY_K})
     return {"meta": meta, "factors": C.FACTOR_NAMES, "metrics": C.ALL_METRICS,
             "metric_factor": [f for f, ms in C.FACTORS.items() for _ in ms],
+            "weights": [C.WEIGHTS[f] for f in C.FACTOR_NAMES],                          # NEW v2.8
             "rows": rows, "hist": {"dates": dates, "scores": scores}}
 
 
@@ -192,6 +220,21 @@ def build_site(out_dir="site", markets=("us", "in"), days=365, out_root=None,
             f.write(";\n")
         if sp:
             log(f"[site] {m}: signals - {len(sp['open'])} open, {len(sp['closed'])} closed, {len(sp['events'])} events")
+        rp = os.path.join(out_root or OUT_ROOT, m, "research.json")          # NEW v2.8 (S1)
+        rep_txt = None
+        if os.path.exists(rp):
+            with open(rp) as f:
+                rep_txt = f.read()
+        else:                                    # not written yet: compute it, don't save it
+            try:
+                from .research import build_report
+                rep_txt = json.dumps(build_report(m, out_root or OUT_ROOT, history_root or HISTORY_ROOT),
+                                     separators=(",", ":"))
+            except Exception as e:  # noqa: BLE001
+                log(f"[site] {m}: research report skipped ({e})")
+        if rep_txt:
+            with open(os.path.join(out_dir, "data", f"research_{m}.js"), "w") as g:
+                g.write("window.QR_RES=window.QR_RES||{};window.QR_RES[%s]=" % json.dumps(m) + rep_txt + ";\n")
         from .history import write_site_history                            # NEW v2.3
         for etf in (False, True):
             n = write_site_history(m, etf, os.path.join(out_dir, "data", "hist"), days, history_root)

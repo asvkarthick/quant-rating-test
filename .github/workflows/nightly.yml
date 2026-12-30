@@ -31,23 +31,35 @@ jobs:
   rate:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    outputs:
+      site_built: ${{ steps.site_check.outputs.built }}      # CHANGED v2.6.1
     env:
       # Manual run: use the input. India-only schedule: "in". Daily schedule: both.
       MARKETS: ${{ inputs.markets || (github.event.schedule == '47 11 * * 1-5' && 'in' || 'us in') }}
       OFFLINE: ${{ inputs.offline && '--offline' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6                # CHANGED v2.6.1: Node 24 versions
 
-      - uses: actions/setup-python@v5
+      # NEW v2.6.1: fail early, with a clear message, if a file the job needs is missing
+      - name: Check repository files
+        run: |
+          missing=0
+          for f in requirements.txt quantrating/__main__.py quantrating/site_assets/index.html universes; do
+            if [ ! -e "$f" ]; then echo "::error file=$f::$f is missing from the repository - commit it"; missing=1; fi
+          done
+          exit $missing
+
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
       - name: Restore yfinance cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .cache
           key: yf-cache-${{ github.run_id }}
@@ -110,21 +122,31 @@ jobs:
               sys.exit(1)
           PY
 
-      - uses: actions/configure-pages@v5
+      # CHANGED v2.6.1: upload only when the site was built, so a failure earlier in the
+      # job shows as that failure instead of "No artifacts named github-pages" in deploy
+      - name: Check site
+        id: site_check
         if: ${{ always() }}
+        run: |
+          if [ -f site/index.html ]; then echo "built=true" >> "$GITHUB_OUTPUT"
+          else echo "built=false" >> "$GITHUB_OUTPUT"; echo "::warning::site/ was not built - skipping the Pages deploy"; fi
 
-      - uses: actions/upload-pages-artifact@v3
-        if: ${{ always() }}
+      - uses: actions/configure-pages@v6
+        if: ${{ always() && steps.site_check.outputs.built == 'true' }}
+
+      - uses: actions/upload-pages-artifact@v5
+        if: ${{ always() && steps.site_check.outputs.built == 'true' }}
         with:
           path: site
+          include-hidden-files: true                   # keep site/.nojekyll (v5 skips dot-files by default)
 
   deploy:
     needs: rate
-    if: ${{ always() && needs.rate.result != 'cancelled' }}
+    if: ${{ always() && needs.rate.result != 'cancelled' && needs.rate.outputs.site_built == 'true' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

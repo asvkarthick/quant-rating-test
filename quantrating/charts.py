@@ -344,6 +344,15 @@ def volatility_section(daily, info, nightly, cur, kind, iv=float("nan")):
              + ("" if math.isnan(pct5) else f" · {_ord(pct5)} (5y)")],
             ["Exp. move ±1σ 1W · 1M",
              "–" if math.isnan(em_w) else f"±{_money(em_w, cur)} · ±{_money(em_m, cur)}"]]
+    bb = V.bollinger_metrics(close)                                   # NEW v2.8: Bollinger bands
+    if not math.isnan(bb["bb_pct_b"]):
+        bs = V.bollinger_series(close).iloc[-1]
+        rows.append([f"Bollinger ({C.BOLLINGER['n']}, {C.BOLLINGER['k']:g}σ)",
+                     f"{_money(bs['lower'], cur)} – {_money(bs['upper'], cur)}"])
+        rows.append(["%B · bandwidth",
+                     f"{bb['bb_pct_b']:.2f} · {_pct(bb['bb_width'], 1)}"
+                     + ("" if math.isnan(bb["bb_width_pct"]) else f" ({_ord(bb['bb_width_pct'])} pct, 6m)")
+                     + f" · {bb['bb_state']}"])
     if kind == "stock" and not math.isnan(fnum(vals.get("vol_sector_pct"))):
         rows.insert(6, ["Vol rank in sector", f"{_ord(fnum(vals['vol_sector_pct']))} pct (100 = most volatile)"])
     if not math.isnan(fnum(iv)):

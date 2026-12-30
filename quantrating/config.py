@@ -43,6 +43,9 @@ WEIGHTS = {"value": 0.15, "growth": 0.15, "profitability": 0.20,
 #                        + (1 - SECTOR_WEIGHT) * whole-market percentile
 SECTOR_WEIGHT = 0.75
 MIN_SECTOR_SIZE = 8          # smaller sector groups lean on the market percentile
+# NEW v2.8 (S6): industry peers. pct = w_ind*industry + (1-w_ind)*(sector/market blend),
+# w_ind = n / (n + INDUSTRY_K), n = industry members with data. None = off (v2.7 behaviour).
+INDUSTRY_K = 20                # k: an industry with 20 stocks gets half the weight
 MIN_METRIC_SHARE = 0.4       # a factor needs >= 40% of its metrics
 MIN_FACTORS = 3              # a stock needs >= 3 graded factors to be rated
 RISK_PENALTY = 4.0           # composite points for the most volatile stock in its sector
@@ -58,6 +61,9 @@ GRADE_ORDER = [g for _, g in GRADE_CUTS][::-1]          # F .. A+
 CAP_RULES = {"growth": "D+", "momentum": "D+", "revisions": "D+",
              "value": "D-", "profitability": "D-"}
 HOLD_CAP = 3.49
+# NEW v2.8 (S2): hysteresis. A stock keeps last night's rating while its score stays within
+# this margin outside that band; caps and Not Rated always apply at once. 0 = off.
+RATING_HYSTERESIS = 0.10
 RATING_BANDS = [(4.5, "Strong Buy"), (3.5, "Buy"), (2.5, "Hold"),
                 (1.5, "Sell"), (0.0, "Strong Sell")]
 RATINGS = ["Strong Buy", "Buy", "Hold", "Sell", "Strong Sell"]
@@ -242,3 +248,17 @@ RECOMMEND = {
     ],
     "rank": {"score": 1.0, "momentum": 0.5, "vol_penalty": 0.5},
 }
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.8 (S1): research harness - does the score predict forward returns?
+# ---------------------------------------------------------------------------
+RESEARCH = {
+    "horizons": [1, 5, 21, 63, 126],    # trading days (business days) after the rating date
+    "slack_days": 4,                    # accept a later history file up to N calendar days late
+    "quantiles": 5,
+    "min_stocks": 20,                   # skip dates with fewer stocks
+}
+
+# NEW v2.8: Bollinger bands (display only): N-day moving average +/- K standard deviations
+BOLLINGER = {"n": 20, "k": 2.0, "squeeze_pct": 10, "lookback": 126}

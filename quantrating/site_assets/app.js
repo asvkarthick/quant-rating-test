@@ -118,6 +118,7 @@
     });
     buildHead();
     loadSignals(m, function () { if (S.tab === "signals") render(); });   /* NEW v2.6: small file, prefetch */
+    loadResearch(m, function () { if (S.tab === "research") render(); });  /* NEW v2.8 */
     loadMarket(key(), function () { initMarket(); render(); openFromHash(); });
   }
 
@@ -135,7 +136,8 @@
     var etf = S.kind === "etfs";                                         /* CHANGED: ETF view */
     $("title").textContent = "Quant Ratings · " + meta.name + (etf ? " · ETFs" : "");
     $("sigtab").style.display = etf ? "none" : "";                                 /* NEW v2.6: stocks only */
-    if (etf && S.tab === "signals") {
+    if ($("restab")) $("restab").style.display = etf ? "none" : "";                 /* NEW v2.8 */
+    if (etf && (S.tab === "signals" || S.tab === "research")) {
       S.tab = "all";
       Array.prototype.forEach.call($("tabs").children, function (x) { x.classList.toggle("on", x.dataset.tab === "all"); });
     }
@@ -194,9 +196,12 @@
   function render() {
     var d = data(); if (!d) return;
     var sigView = S.tab === "signals" && S.kind !== "etfs";                 /* NEW v2.6 */
-    [".filters", ".tablewrap", ".more"].forEach(function (q) { var el = document.querySelector(q); if (el) el.style.display = sigView ? "none" : ""; });
+    var resView = S.tab === "research" && S.kind !== "etfs";                /* NEW v2.8 */
+    [".filters", ".tablewrap", ".more"].forEach(function (q) { var el = document.querySelector(q); if (el) el.style.display = (sigView || resView) ? "none" : ""; });
     $("signals").style.display = sigView ? "" : "none";
+    if ($("research")) $("research").style.display = resView ? "" : "none";
     if (sigView) return renderSignals();
+    if (resView) return renderResearch();
     var rows = rowsForView(), cur = d.meta.currency;
     $("count").textContent = rows.length + " stock" + (rows.length === 1 ? "" : "s");
     var html = rows.slice(0, S.shown).map(function (r) {
@@ -213,7 +218,8 @@
       var ix = (r.x || "").indexOf("NDX100") >= 0 ? '<span class="ix" title="Nasdaq-100 member">NDX</span>' : "";
       return '<tr data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t.replace(/\.NS$/, "")) + "</span>" + ix + '<span class="nm">' + esc(r.n) + "</span></td>" +
         '<td class="hide-sm">' + esc(r.s) + '</td><td class="num hide-sm">' + (cur === "INR" ? "₹" : "$") + fmtNum(r.px, 2) + "</td>" +
-        '<td class="num"><b>' + (r.sc == null ? "–" : r.sc.toFixed(2)) + "</b></td><td>" + badge(r.r) + ch + "</td>" +
+        '<td class="num"><b>' + (r.sc == null ? "–" : r.sc.toFixed(2)) + "</b></td><td>" + badge(r.r) + ch +
+        (r.hd ? ' <span class="hmark" title="Rating kept by hysteresis (today\'s score alone: ' + esc(r.rr || "") + ')">≈</span>' : "") + "</td>" +   /* NEW v2.8 */
         '<td class="num hide-sm">' + dl + '</td><td class="num hide-sm">' + (r.d || "–") + "</td>" + volCell(r) + earnCell(r) +
         r.g.map(function (g) { return '<td class="gc">' + chip(g) + "</td>"; }).join("") + "</tr>";
     }).join("");
@@ -245,6 +251,43 @@
       '<text x="' + (W - P) + '" y="' + (H - 6) + '" font-size="10" fill="#5d6b78" text-anchor="end">' + esc(dates[dates.length - 1]) + "</text></svg>";
   }
 
+  /* ---------- NEW v2.8 (S3): explain the score as a waterfall ---------- */
+  function explainHTML(d, r) {
+    var x = r.xp; if (!x) return "";
+    var m = d.meta, fs = d.factors, W = 600, H = 230, T = 22, B = 46;
+    var bars = [{l: "average", v: 50, tot: true}], cur = 50, wm = 50;
+    var SH = {value: "Value", growth: "Growth", profitability: "Profit.", momentum: "Momentum", revisions: "Revisions"};
+    fs.forEach(function (f, i) { if (x.c[i] != null) { bars.push({l: SH[f] || FNAMES[f], g: r.g[i], v: x.c[i]}); wm += x.c[i]; } });
+    if (x.ra != null && x.sa != null) { bars.push({l: "risk", v: x.ra}); bars.push({l: "size", v: x.sa}); }
+    else if (x.cm != null) bars.push({l: "risk + size", v: x.cm - wm});
+    bars.push({l: "composite", v: x.cm, tot: true});
+    var vals = [50, x.cm], run = 50;
+    bars.slice(1, -1).forEach(function (b) { run += b.v; vals.push(run); });
+    var lo = Math.min(40, Math.min.apply(null, vals) - 4), hi = Math.max.apply(null, vals) + 6;
+    var bw = (W - 20) / bars.length, Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+    var svg = "";
+    bars.forEach(function (b, i) {
+      var x0 = 10 + i * bw + 6, w = bw - 12, a, z, col;
+      if (b.tot) { a = lo; z = b.v; col = i ? "#1f5fa8" : "#9aa5b1"; cur = b.v; }
+      else { a = cur; z = cur + b.v; col = b.v >= 0 ? "#2f8f5b" : "#b3261e"; cur = z; }
+      var y1 = Y(Math.max(a, z)), h = Math.max(2, Math.abs(Y(a) - Y(z)));
+      svg += '<rect x="' + x0 + '" y="' + y1 + '" width="' + w + '" height="' + h + '" rx="3" fill="' + col + '"/>' +
+        '<text x="' + (x0 + w / 2) + '" y="' + (y1 - 5) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (b.tot ? "#14202b" : col) + '">' +
+        (b.tot ? b.v.toFixed(1) : (b.v >= 0 ? "+" : "") + b.v.toFixed(1)) + "</text>" +
+        '<text x="' + (x0 + w / 2) + '" y="' + (H - B + 16) + '" text-anchor="middle" font-size="10.5" fill="#3d4a56">' + esc(b.l) + "</text>" +
+        (b.g ? '<text x="' + (x0 + w / 2) + '" y="' + (H - B + 30) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3d4a56">' + esc(b.g) + "</text>" : "");
+    });
+    var raw = x.z == null ? null : 3 + 2 * Math.tanh(m.score_k * x.z);
+    var note = "z = (" + x.cm.toFixed(2) + " − " + (m.comp_mean == null ? "?" : m.comp_mean.toFixed(2)) + ") / " + (m.comp_sd == null ? "?" : m.comp_sd.toFixed(2)) +
+      (x.z == null ? "" : " = " + x.z.toFixed(2) + " → 3 + 2·tanh(" + m.score_k + "·z) = <b>" + raw.toFixed(2) + "</b>");
+    if (r.cap) note += " → capped at " + m.hold_cap + " (" + esc(r.cap) + ")";
+    if (r.hd) note += '<br><span class="held">Rating kept at <b>' + esc(r.r) + "</b> by hysteresis: today's score alone gives " + esc(r.rr || "") +
+      " (a rating changes once the score is more than " + m.hysteresis + " past the band edge).</span>";
+    return "<h3>Why this score</h3><p class=\"sub\">Each factor adds (weight share) × (its percentile − 50) to an average stock's 50; " +
+      "the risk and size adjustments follow; the composite is then compared with the market.</p>" +
+      '<svg class="wfall" viewBox="0 0 ' + W + " " + H + '" width="100%">' + svg + "</svg><p class=\"sub\">" + note + "</p>";
+  }
+
   function openDetail(t) {
     var d = data(); if (!d) return;
     var r = d.rows.filter(function (x) { return x.t === t; })[0]; if (!r) return;
@@ -255,12 +298,18 @@
       return '<div class="fcard"><div class="lbl">' + FNAMES[f] + "</div>" + chip(r.g[i]) +
         '<div class="pbar"><i style="width:' + (p == null ? 0 : p) + '%"></i></div><small>' + (p == null ? "–" : Math.round(p) + " pct") + "</small></div>";
     }).join("");
-    var mrows = "", lastF = "";
+    var mrows = "", lastF = "", mark = {};                              /* NEW v2.8: best / weakest metrics */
+    fs.forEach(function (f) {
+      var ix = []; d.metric_factor.forEach(function (mf, i) { if (mf === f && r.mp[i] != null) ix.push(i); });
+      ix.sort(function (a, b) { return r.mp[b] - r.mp[a]; });
+      if (ix.length > 2) { ix.slice(0, 2).forEach(function (i) { mark[i] = "best"; }); ix.slice(-2).forEach(function (i) { mark[i] = "worst"; }); }
+    });
     d.metrics.forEach(function (m, i) {
       var f = d.metric_factor[i];
       if (f !== lastF) { mrows += '<tr class="fh"><td colspan="3">' + FNAMES[f] + " " + chip(r.g[fs.indexOf(f)]) + "</td></tr>"; lastF = f; }
       var p = r.mp[i];
-      mrows += "<tr><td>" + esc(MLABEL[m] || m) + "</td><td>" + fmtMetric(m, r.m[i], f) + "</td><td>" +
+      mrows += '<tr' + (mark[i] ? ' class="mk-' + mark[i] + '"' : "") + "><td>" + esc(MLABEL[m] || m) + (mark[i] === "best" ? ' <span class="mk up">▲</span>' : mark[i] === "worst" ? ' <span class="mk down">▼</span>' : "") +
+        "</td><td>" + fmtMetric(m, r.m[i], f) + "</td><td>" +
         (p == null ? "–" : '<span class="pbar"><i style="width:' + p + '%"></i></span> ' + p) + "</td></tr>";
     });
     var prev = r.ps == null ? "" : ' <span class="sub">prev ' + r.ps.toFixed(2) + (r.pr && r.pr !== r.r ? " (" + esc(r.pr) + ")" : "") + "</span>";
@@ -273,14 +322,74 @@
       sigBadge(r.t, cur) +                                                                        /* NEW v2.6 */
       '<div id="pchart" class="pchart"><p class="sub">Loading price chart…</p></div>' +      /* NEW v2.2 */
       '<div class="fgrid">' + fcards + "</div>" +
+      '<div class="xpl">' + explainHTML(d, r) + "</div>" +                                        /* NEW v2.8 (S3) */
       '<div id="kstats"></div>' +                                                               /* NEW v2.2 */
       '<div id="earn" class="earn"></div>' +                                                    /* NEW v2.5 */
       '<div id="qhist" class="qhist"><h3>Quant rating history</h3><p class="sub">Loading…</p></div>' +   /* CHANGED v2.3 */
-      "<h3>Metrics</h3><p class=\"sub\">Percentile = 75% vs. sector peers + 25% vs. the whole market (100 = best).</p>" +
+      "<h3>Metrics</h3><p class=\"sub\">Percentile vs. industry peers (weight n/(n+" + (d.meta.industry_k || 20) + ")), then 75% sector + 25% market (100 = best). ▲ strongest and ▼ weakest two of each factor.</p>" +
       '<table class="mt"><tr><th>Metric</th><th>Value</th><th>Percentile</th></tr>' + mrows + "</table>";
     showDrawer(t);
     loadChart(S.market, t);                                                                     /* NEW v2.2 */
     loadHist(key(), t, d.hist.dates, d.hist.scores[t] || []);                                   /* NEW v2.3 */
+  }
+
+  /* ---------- NEW v2.8 (S1): research - does the score predict returns? ---------- */
+  var RESH = null;
+  function loadResearch(m, cb) {
+    window.QR_RES = window.QR_RES || {};
+    if (m in window.QR_RES) return cb && cb();
+    var s = document.createElement("script");
+    s.src = "data/research_" + m + ".js?v=" + encodeURIComponent(window.QR_BUILT || "");
+    s.onload = function () { if (!(m in window.QR_RES)) window.QR_RES[m] = null; if (cb) cb(); };
+    s.onerror = function () { window.QR_RES[m] = null; if (cb) cb(); };
+    document.body.appendChild(s);
+  }
+  function hbars(labels, vals, fmt) {                                  /* signed horizontal bars */
+    var mx = Math.max.apply(null, vals.map(function (v) { return Math.abs(v || 0); }).concat([1e-9]));
+    return '<table class="rbars">' + labels.map(function (l, i) {
+      var v = vals[i], w = v == null ? 0 : Math.abs(v) / mx * 48;
+      return "<tr><td>" + esc(l) + '</td><td class="rbc"><span class="rbz"></span>' + (v == null ? "" :
+        '<i class="' + (v >= 0 ? "pos" : "neg") + '" style="width:' + w + "%;" + (v >= 0 ? "left:50%" : "right:50%") + '"></i>') +
+        '</td><td class="num">' + (v == null ? "–" : fmt(v)) + "</td></tr>";
+    }).join("") + "</table>";
+  }
+  function renderResearch() {
+    var box = $("research"), rep = (window.QR_RES || {})[S.market];
+    if (!rep) { box.innerHTML = '<p class="sub">No research report yet: it is built by the nightly job from history/.</p>'; return; }
+    var pc = function (v) { return v == null ? "–" : (v > 0 ? "+" : "") + (v * 100).toFixed(2) + "%"; };
+    var nm = function (v, d) { return v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(d == null ? 3 : d); };
+    var hs = rep.horizons.filter(function (h) { return h.n_dates; });
+    if (RESH == null || !hs.some(function (h) { return h.h === RESH; })) RESH = hs.length ? hs[hs.length - 1].h : null;
+    var stat = {collecting: "collecting history – no complete return windows yet", early: "early – too few independent dates for conclusions", ok: "enough independent dates for a first read"}[rep.status];
+    var html = '<div class="rhead"><h3>Does the quant score predict returns?</h3><p class="sub">Point-in-time test on ' + rep.n_priced + " priced nights (" +
+      esc(rep.first || "–") + " → " + esc(rep.last || "–") + "). Status: <b>" + esc(stat || rep.status) + "</b>. Returns are measured against " +
+      (hs.length && hs[0].basis === "index" ? "the index" : "the universe average (index closes are stored from v2.8 on)") + ".</p></div>";
+    html += '<table class="stab rtab"><tr><th>Horizon</th><th>Dates</th><th>Independent</th><th>Mean rank IC</th><th>IC t-stat</th><th>IC &gt; 0</th><th>Top − bottom quintile</th></tr>' +
+      rep.horizons.map(function (h) {
+        if (!h.n_dates) return '<tr class="dim"><td>' + h.h + ' d</td><td colspan="6" class="sub">waiting: needs ' + h.h + " trading days after a rating date</td></tr>";
+        return '<tr data-h="' + h.h + '"' + (h.h === RESH ? ' class="on"' : "") + "><td><b>" + h.h + " d</b></td><td>" + h.n_dates + "</td><td>" + h.n_independent + "</td><td>" +
+          nm(h.mean_ic) + "</td><td>" + nm(h.t_stat, 2) + "</td><td>" + (h.hit_rate == null ? "–" : Math.round(h.hit_rate * 100) + "%") + "</td><td>" + pc(h.spread) + "</td></tr>";
+      }).join("") + "</table>";
+    var H = rep.horizons.filter(function (h) { return h.h === RESH; })[0];
+    if (H) {
+      var ics = H.dates.filter(function (x) { return x.ic != null; });
+      html += '<div class="rgrid"><div class="rcard"><h4>Score quintiles · ' + H.h + "-day excess return</h4>" +
+        hbars(["Q1 lowest", "Q2", "Q3", "Q4", "Q5 highest"], H.quantiles, pc) + "</div>" +
+        '<div class="rcard"><h4>By rating · ' + H.h + "-day excess return</h4>" +
+        hbars(Object.keys(H.by_rating), Object.keys(H.by_rating).map(function (k) { return H.by_rating[k]; }), pc) + "</div>" +
+        '<div class="rcard"><h4>Factor rank IC · ' + H.h + " d</h4>" +
+        hbars(Object.keys(H.factor_ic), Object.keys(H.factor_ic).map(function (k) { return H.factor_ic[k]; }), function (v) { return nm(v); }) + "</div>" +
+        '<div class="rcard"><h4>IC by rating date · ' + H.h + " d</h4>" +
+        hbars(ics.map(function (x) { return fmtD(x.d); }), ics.map(function (x) { return x.ic; }), function (v) { return nm(v); }) + "</div></div>";
+    }
+    var st = rep.stability || {};
+    html += '<p class="sub">Stability: <b>' + (st.mean_flip == null ? "–" : (st.mean_flip * 100).toFixed(1) + "%") + "</b> of stocks change rating per night" +
+      (st.mean_flip_raw == null ? "" : " (" + (st.mean_flip_raw * 100).toFixed(1) + "% before hysteresis)") +
+      (st.top_turnover == null ? "" : " · top quintile turnover " + (st.top_turnover * 100).toFixed(1) + "% per night") + ".</p>" +
+      '<p class="sub">Rank IC = Spearman correlation of tonight\'s scores with each stock\'s return over the next h trading days. ' +
+      "0.02–0.05 is useful for equity factors; the t-stat uses non-overlapping dates only. Short horizons and few dates are mostly noise. Educational project, not investment advice.</p>";
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll(".rtab tr[data-h]"), function (tr) { tr.onclick = function () { RESH = +tr.dataset.h; renderResearch(); }; });
   }
 
   /* ---------- NEW v2.6: buy / sell signals ---------- */
@@ -448,7 +557,7 @@
 
   /* ---------- NEW v2.2: price chart + key statistics ---------- */
   var RANGES = ["1D", "5D", "1M", "6M", "YTD", "1Y", "5Y", "All"];
-  var CH = {p: null, range: "1D"};
+  var CH = {p: null, range: "1D", bb: false};                          /* bb: NEW v2.8 */
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function safeName(t) { return t.replace(/[^A-Za-z0-9.\-]/g, "_"); }      /* = charts.safe_name() */
   function fmtD(s) { var p = s.split("-"); return MON[+p[1] - 1] + " " + (+p[2] || "") + (p[0] ? ", " + p[0] : ""); }
@@ -498,6 +607,7 @@
     else { var lim = new Date(last.getTime() - back * 864e5).toISOString().slice(0, 10); while (start < n && dd.d[start] < lim) start++; }
     var base = start > 0 ? dd.c[start - 1] : dd.c[0];
     return {y: dd.c.slice(start), lab: dd.d.slice(start).map(fmtD), iso: dd.d.slice(start), base: base,   /* iso: NEW v2.5 */
+            st: start, all: dd.c,                                                                        /* NEW v2.8 */
             baseLbl: range === "YTD" ? "Prev year close" : "Start", cur: cur, last: fmtD(dd.d[n - 1])};
   }
 
@@ -511,7 +621,9 @@
     var hasIntra = p.intraday && p.intraday.days.length, hasAll = p.monthly && p.monthly.c.length > 1;
     var s = series(p, CH.range), n = s.y.length;
     var W = Math.max(320, box.clientWidth || 580), H = 250, L = 6, R = 64, T = 12, B = 22;
-    var lo = Math.min.apply(null, s.y.concat([s.base])), hi = Math.max.apply(null, s.y.concat([s.base]));
+    var bb = (CH.bb && s.all) ? bollinger(s.all, s.st, 20, 2) : null;                       /* NEW v2.8 */
+    var ext = bb ? bb.up.concat(bb.lo).filter(function (v) { return v != null; }) : [];
+    var lo = Math.min.apply(null, s.y.concat([s.base], ext)), hi = Math.max.apply(null, s.y.concat([s.base], ext));
     var padv = (hi - lo) * 0.06 || hi * 0.01 || 1; lo -= padv; hi += padv;
     var X = function (i) { return L + (W - L - R) * (n < 2 ? 0 : i / (n - 1)); };
     var Y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
@@ -541,6 +653,22 @@
           '<text x="' + ex + '" y="' + (ey + 3.5) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + col + '">E</text></g>';
       });
     }
+    var bbsvg = "";                                                    /* NEW v2.8: Bollinger bands */
+    if (bb) {
+      var pth = function (arr) { var d = "", on = false; arr.forEach(function (v, i) { if (v == null) { on = false; return; } d += (on ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); on = true; }); return d; };
+      var band = "", first = -1;
+      bb.up.forEach(function (v, i) { if (v != null && first < 0) first = i; });
+      if (first >= 0) {
+        for (var i2 = first; i2 < n; i2++) band += (i2 === first ? "M" : "L") + X(i2).toFixed(1) + "," + Y(bb.up[i2]).toFixed(1);
+        for (var j2 = n - 1; j2 >= first; j2--) band += "L" + X(j2).toFixed(1) + "," + Y(bb.lo[j2]).toFixed(1);
+        band += "Z";
+      }
+      bbsvg = '<path d="' + band + '" fill="#6b4fb3" fill-opacity=".07"/>' +
+        '<path d="' + pth(bb.up) + '" fill="none" stroke="#6b4fb3" stroke-width="1" stroke-dasharray="4 3"/>' +
+        '<path d="' + pth(bb.lo) + '" fill="none" stroke="#6b4fb3" stroke-width="1" stroke-dasharray="4 3"/>' +
+        '<path d="' + pth(bb.mid) + '" fill="none" stroke="#6b4fb3" stroke-opacity=".6" stroke-width="1"/>';
+    }
+    var canBB = !!s.all;
     var btns = RANGES.map(function (rg) {
       var dis = ((rg === "1D" || rg === "5D") && !hasIntra) || (rg === "All" && !hasAll);
       return '<button data-rg="' + rg + '"' + (rg === CH.range ? ' class="on"' : "") + (dis ? " disabled" : "") + ">" + rg + "</button>";
@@ -548,13 +676,13 @@
     box.innerHTML =
       '<div class="ch-top"><div><span class="ch-px">' + s.cur + fmtNum(lastV, 2) + '</span> <span class="' + (up ? "up" : "down") + '">' +
       (chg >= 0 ? "+" : "") + fmtNum(chg, 2) + " (" + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%)</span> <span class=\"sub\">" + CH.range + " · " + esc(s.last) + "</span></div>" +
-      '<div class="ch-rg">' + btns + "</div></div>" +
+      '<div class="ch-rg">' + btns + (canBB ? '<button data-bb="1" class="bbt' + (CH.bb ? " on" : "") + '" title="Bollinger bands: 20-day average ± 2 standard deviations">BB</button>' : "") + "</div></div>" +
       '<svg id="psvg" viewBox="0 0 ' + W + " " + H + '" width="100%" height="' + H + '">' +
       '<defs><clipPath id="cUp"><rect x="0" y="0" width="' + W + '" height="' + yb + '"/></clipPath>' +
       '<clipPath id="cDn"><rect x="0" y="' + yb + '" width="' + W + '" height="' + (H - yb) + '"/></clipPath>' +
       '<linearGradient id="gUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b8a5a" stop-opacity=".35"/><stop offset="1" stop-color="#0b8a5a" stop-opacity=".04"/></linearGradient>' +
       '<linearGradient id="gDn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d33a2c" stop-opacity=".35"/><stop offset="1" stop-color="#d33a2c" stop-opacity=".04"/></linearGradient></defs>' +
-      grid + xl +
+      grid + xl + bbsvg +
       '<path d="' + area + '" fill="url(#gUp)" clip-path="url(#cUp)"/><path d="' + area + '" fill="url(#gDn)" clip-path="url(#cDn)"/>' +
       '<path d="' + line + '" fill="none" stroke="#0b8a5a" stroke-width="1.6" clip-path="url(#cUp)"/>' +
       '<path d="' + line + '" fill="none" stroke="#d33a2c" stroke-width="1.6" clip-path="url(#cDn)"/>' +
@@ -569,9 +697,14 @@
       '<rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent" id="hz"/></svg>' +
       '<div class="ch-foot sub">Dashed line: ' + esc(s.baseLbl) + " " + s.cur + fmtNum(s.base, 2) +
       (CH.range === "1D" || CH.range === "5D" ? " · 5-minute prices, exchange time" : CH.range === "All" ? " · monthly closes" : " · daily closes") +
-      (emk ? ' · <b style="color:#0b8a5a">E</b> earnings beat, <b style="color:#d33a2c">E</b> miss' : "") + "</div>";      /* NEW v2.5 */
+      (emk ? ' · <b style="color:#0b8a5a">E</b> earnings beat, <b style="color:#d33a2c">E</b> miss' : "") +      /* NEW v2.5 */
+      (bb ? ' · <span style="color:#6b4fb3">Bollinger 20, 2σ</span>' + (bb.pb == null ? "" : " (%B " + bb.pb.toFixed(2) + ")") : "") + "</div>";   /* NEW v2.8 */
     Array.prototype.forEach.call(box.querySelectorAll(".ch-rg button"), function (b) {
-      b.onclick = function () { if (!b.disabled) { CH.range = b.dataset.rg; drawChart(); } };
+      b.onclick = function () {
+        if (b.disabled) return;
+        if (b.dataset.bb) CH.bb = !CH.bb; else CH.range = b.dataset.rg;                    /* NEW v2.8 */
+        drawChart();
+      };
     });
     var svg = $("psvg"), hz = $("hz");
     function move(ev) {
@@ -586,6 +719,23 @@
     }
     hz.addEventListener("mousemove", move); hz.addEventListener("touchmove", move, {passive: true});
     hz.addEventListener("mouseleave", function () { $("hov").style.display = "none"; });
+  }
+
+  /* NEW v2.8: Bollinger bands for closes c[start..]: mid = n-day mean, bands = mid ± k·σ (population) */
+  function bollinger(c, start, n, k) {
+    var mid = [], up = [], lo = [], pb = null;
+    for (var i = start; i < c.length; i++) {
+      if (i < n - 1) { mid.push(null); up.push(null); lo.push(null); continue; }
+      var sm = 0, sq = 0;
+      for (var j = i - n + 1; j <= i; j++) sm += c[j];
+      var m = sm / n;
+      for (j = i - n + 1; j <= i; j++) sq += (c[j] - m) * (c[j] - m);
+      var sd = Math.sqrt(sq / n);
+      mid.push(m); up.push(m + k * sd); lo.push(m - k * sd);
+    }
+    var L = up.length - 1;
+    if (L >= 0 && up[L] != null && up[L] > lo[L]) pb = (c[c.length - 1] - lo[L]) / (up[L] - lo[L]);
+    return {mid: mid, up: up, lo: lo, pb: pb};
   }
 
   function drawStats() {

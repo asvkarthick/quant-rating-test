@@ -1029,3 +1029,126 @@ def test_candidates_file_site_payload_and_rules(tmp_path):
     assert any("1 sell per night" in x for x in p["rules"]["sell"])
     assert any("one BUY of the day" in x for x in p["rules"]["buy"])
     assert {"pk", "tr"} <= set(p["events"][0])
+
+
+# ================================================================ NEW v2.8
+from quantrating import research as RS
+from quantrating import explain as XP
+from quantrating import volatility as V
+
+
+def test_industry_percentile_and_shrinkage_weight():
+    # sector "a": industry x (6 stocks, cheap) and industry y (2 stocks, expensive)
+    df = pd.DataFrame({"pe_fwd": [10, 11, 12, 13, 14, 15, 40, 50],
+                       "sector": ["a"] * 8, "industry": ["x"] * 6 + ["y"] * 2},
+                      index=[f"T{i}" for i in range(8)])
+    w = S.industry_weight(df, "pe_fwd", k=20)
+    assert w["T0"] == pytest.approx(6 / 26) and w["T7"] == pytest.approx(2 / 22)
+    ip = S.industry_percentile(df, "pe_fwd", -1)
+    assert ip["T7"] == 0 and ip["T6"] == 100                  # cheapest of its 2-stock industry
+    off = S.blended_percentile(df, "pe_fwd", -1, industry_k=0)
+    on = S.blended_percentile(df, "pe_fwd", -1, industry_k=20)
+    assert on["T6"] > off["T6"] and abs(on["T6"] - off["T6"]) < 100 * 2 / 22 + 1e-9   # shrunk toward v2.7
+    assert S.industry_weight(df.drop(columns="industry"), "pe_fwd", 20).eq(0).all()
+    nul = df.copy(); nul["industry"] = ""
+    assert S.blended_percentile(nul, "pe_fwd", -1, industry_k=20).equals(off)
+
+
+def test_stable_rating_hysteresis_rules():
+    assert S.stable_rating(3.45, "Buy", margin=0.10) == ("Buy", True)        # 0.05 below the edge: kept
+    assert S.stable_rating(3.39, "Buy", margin=0.10) == ("Hold", False)      # more than 0.10 below: changes
+    assert S.stable_rating(3.55, "Hold", margin=0.10) == ("Hold", True)      # not 0.10 above yet
+    assert S.stable_rating(3.61, "Hold", margin=0.10) == ("Buy", False)
+    assert S.stable_rating(4.0, "Sell", margin=0.10) == ("Buy", False)       # big moves change at once
+    assert S.stable_rating(3.49, "Buy", capped=True, margin=0.10) == ("Hold", False)   # cap always applies
+    assert S.stable_rating(4.55, None, margin=0.10) == ("Strong Buy", False)
+    assert S.stable_rating(1.45, "Sell", margin=0.10) == ("Sell", True)      # bottom band edge 1.5
+    assert S.stable_rating(4.45, "Buy", margin=0) == ("Buy", False)
+
+
+def test_nightly_v28_hysteresis_benchmark_research_explain(tmp_path):
+    out, hist = tmp_path / "o", tmp_path / "h"
+    days = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09"]
+    for d in days:
+        res = E.run_nightly("in", offline=True, as_of=d, limit=40, out_root=str(out), history_root=str(hist), etfs=False)
+    assert {"quant_rating_raw", "rating_held", "bb_state", "risk_adj", "size_adj", "wmean", "z"} <= set(res.columns)
+    h = pd.read_csv(hist / "in" / "2026-12-09.csv", index_col=0)
+    assert {"quant_rating_raw", "rating_held"} <= set(h.columns)
+    meta = json.load(open(out / "in" / "meta.json"))
+    assert meta["version"] == "2.8.0" and meta["comp_sd"] > 0
+    b = pd.read_csv(out / "in" / "benchmark.csv", index_col=0)
+    assert list(b.index) == days
+    rep = json.load(open(out / "in" / "research.json"))
+    h1 = [x for x in rep["horizons"] if x["h"] == 1][0]
+    assert h1["n_dates"] == 6 and h1["basis"] == "index" and len(h1["quantiles"]) == 5
+    assert [x for x in rep["horizons"] if x["h"] == 21][0]["n_dates"] == 0
+    assert rep["stability"]["mean_flip"] <= rep["stability"]["mean_flip_raw"]
+    # explain: contributions add up exactly, score reproduces
+    for t in res.index[:15]:
+        x = XP.explain("in", t, str(out))
+        assert x["wmean"] + x["risk_adj"] + x["size_adj"] == pytest.approx(x["composite"], abs=1e-6)
+        if not x["capped"] and x["score"] == x["score"]:
+            assert round(x["score_raw"], 2) == pytest.approx(x["score"], abs=0.006)
+    assert "weighted mean" in XP.format_explain(XP.explain("in", res.index[0], str(out)))
+    # site payload
+    W.build_site(str(tmp_path / "site"), markets=["in"], out_root=str(out), history_root=str(hist))
+    txt = open(tmp_path / "site" / "data" / "in.js").read()
+    p = json.loads(txt.split('window.QR["in"]=', 1)[1].rstrip(";\n"))
+    r0 = p["rows"][0]
+    assert "xp" in r0 and len(r0["xp"]["c"]) == 5 and p["meta"]["score_k"] == C.SCORE_K and "weights" in p
+    assert (tmp_path / "site" / "data" / "research_in.js").exists()
+
+
+def test_research_ic_detects_signal_and_noise():
+    rng = np.random.default_rng(3)
+    tick = [f"S{i}" for i in range(200)]
+    score = pd.Series(rng.uniform(1, 5, 200), index=tick)
+    dates = pd.bdate_range("2026-01-01", periods=30).strftime("%Y-%m-%d")
+    price = pd.Series(100.0, index=tick)
+    frames, frames_rand = {}, {}
+    for d in dates:
+        frames[d] = pd.DataFrame({"quant_score": score, "quant_rating": score.map(S.to_rating), "price": price})
+        frames_rand[d] = frames[d].assign(quant_score=rng.permutation(score.values))
+        price = price * (1 + 0.002 * (score - 3) + rng.normal(0, 0.004, 200))
+    bench = pd.Series(dtype=float)
+    good = RS.horizon_stats(frames, bench, 5)
+    rand = RS.horizon_stats(frames_rand, bench, 5)
+    assert good["mean_ic"] > 0.5 and good["spread"] > 0 and good["t_stat"] > 3
+    assert abs(rand["mean_ic"]) < 0.15
+    assert good["by_rating"]["Strong Buy"] > good["by_rating"]["Strong Sell"]
+    assert good["n_independent"] == len(RS.non_overlapping([x["d"] for x in good["dates"]], 5)) <= good["n_dates"] // 5 + 1
+    assert RS._target_date(list(dates), dates[0], 5, 4) == dates[5]
+    assert RS._target_date(list(dates[:3]), dates[0], 5, 4) is None
+    assert RS.rank_ic(pd.Series([1, 2, 3, 4]), pd.Series([10, 20, 30, 40])) == pytest.approx(1)
+
+
+def test_bollinger_bands():
+    c = pd.Series([10.0] * 19 + [10.0, 12.0])
+    b = V.bollinger_series(c, n=20, k=2)
+    last = c.iloc[-20:]
+    m, sd = last.mean(), last.std(ddof=0)
+    assert b["mid"].iloc[-1] == pytest.approx(m) and b["upper"].iloc[-1] == pytest.approx(m + 2 * sd)
+    assert b["pct_b"].iloc[-1] == pytest.approx((12 - (m - 2 * sd)) / (4 * sd))
+    flat = V.bollinger_metrics(pd.Series([5.0] * 60))
+    assert math.isnan(flat["bb_pct_b"])                           # zero-width band: undefined, no crash
+    rng = np.random.default_rng(1)
+    wave = pd.Series(100 + np.cumsum(rng.normal(0, 1, 300)))
+    wave.iloc[-1] = wave.iloc[-21:-1].max() + 15                  # breakout
+    mm = V.bollinger_metrics(wave)
+    assert mm["bb_state"] == "Above upper" and mm["bb_pct_b"] > 1 and 0 <= mm["bb_width_pct"] <= 100
+
+
+def test_cli_research_and_explain(tmp_path, monkeypatch, capsys):
+    out, hist = tmp_path / "o", tmp_path / "h"
+    for d in ["2026-12-01", "2026-12-02", "2026-12-03"]:
+        E.run_nightly("in", offline=True, as_of=d, limit=25, out_root=str(out), history_root=str(hist), etfs=False)
+    import quantrating.cli as CL
+    import quantrating.engine as EN
+    monkeypatch.setattr(CL, "OUT_ROOT", str(out))
+    monkeypatch.setattr(EN, "HISTORY_ROOT", str(hist))
+    t = pd.read_csv(out / "in" / "latest_ratings.csv", index_col=0).index[0]
+    cli(["research", "--market", "in", "--horizon", "1", "--csv", str(tmp_path / "ic.csv")])
+    cli(["explain", t])
+    o = capsys.readouterr().out
+    assert "Research · IN" in o and "mean IC" in o and "weighted mean" in o and t in o
+    assert len(pd.read_csv(tmp_path / "ic.csv")) == 2

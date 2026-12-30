@@ -161,3 +161,15 @@ th.gh,td.gc{text-align:center;padding-left:4px;padding-right:4px}
 .spk{display:inline-block;margin-left:4px;font-size:10.5px;color:#0b6b47;background:#e3f4ec;border-radius:4px;padding:1px 5px;font-weight:700}
 .sbod{margin:12px;padding:12px 14px;border:1px solid #9fd8bd;background:#f1faf5;border-radius:10px;cursor:pointer}.sbod-h{font-weight:800;font-size:13px;margin-bottom:4px}.sbod-t{font-size:16px;margin-bottom:4px}.sbod-t .tk{font-weight:800}
 .snext{margin:14px 12px 6px;font-size:13px}.sgap{padding:10px 12px}
+
+/* NEW v2.8: explain waterfall, hysteresis marker, Bollinger toggle, research tab */
+.xpl{margin:14px 0}.wfall{max-width:640px}.held{color:#8a5a00}.hmark{color:#8a5a00;font-weight:700;cursor:help}
+.mk{font-size:10px}.mk.up{color:#0b8a5a}.mk.down{color:#d33a2c}
+.ch-rg .bbt{margin-left:6px;color:#6b4fb3}.ch-rg .bbt.on{background:#6b4fb3;color:#fff}
+.research{padding:6px 0 20px}.rhead h3{margin:8px 0 4px}.rtab tr[data-h]{cursor:pointer}.rtab tr.on td{background:#eef4fb}.rtab tr.dim td{color:#7b8794}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:14px 0}
+.rcard{border:1px solid #e3e8ee;border-radius:10px;padding:10px 12px}.rcard h4{margin:0 0 8px;font-size:13px}
+.rbars{width:100%;border-collapse:collapse;font-size:12.5px}.rbars td{padding:3px 4px}.rbars td:first-child{white-space:nowrap;width:30%}
+.rbc{position:relative;height:16px}.rbc .rbz{position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #c5ced8}
+.rbc i{position:absolute;top:3px;height:10px;border-radius:2px}.rbc i.pos{background:#2f8f5b}.rbc i.neg{background:#b3261e}
+.rbars td.num{width:70px;text-align:right}

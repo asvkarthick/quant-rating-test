@@ -6,6 +6,8 @@
   earnings  NEW v2.5: next earnings date + last 8 quarters of EPS estimate vs actual,
             or the upcoming earnings calendar of a market
   recommend NEW v2.6: buy / sell recommendation signals (model output, not advice)
+  research  NEW v2.8: does the score predict returns? rank IC, quintiles, by rating, stability
+  explain   NEW v2.8: exact breakdown of a stock's quant score (factor contributions)
   universe  refresh a universe file (S&P 500, Nifty 500 or Yahoo industries)
 """
 import argparse
@@ -259,6 +261,34 @@ def cmd_recommend(a):                                                # NEW v2.6
         print(f"\nSaved: {a.csv}")
 
 
+def cmd_research(a):                                                   # NEW v2.8 (S1)
+    from . import research as RS
+    from .engine import HISTORY_ROOT
+    frames = []
+    for m in a.market:
+        rep = RS.build_report(m, OUT_ROOT, HISTORY_ROOT, a.horizon or None)
+        if a.write:
+            RS.write_report(m, OUT_ROOT, HISTORY_ROOT, a.horizon or None)
+        print(RS.format_report(rep) + "\n")
+        t = RS.ic_table(rep)
+        if len(t):
+            t.insert(0, "market", m)
+            frames.append(t)
+    if a.csv and frames:
+        pd.concat(frames).to_csv(a.csv, index=False)
+        print(f"Saved per-date IC: {a.csv}")
+
+
+def cmd_explain(a):                                                    # NEW v2.8 (S3)
+    from . import explain as X
+    for t in a.tickers:
+        m = a.market or ("in" if t.upper().endswith((".NS", ".BO")) else "us")
+        try:
+            print(X.format_explain(X.explain(m, t.upper() if m == "us" else t, OUT_ROOT)) + "\n")
+        except (KeyError, FileNotFoundError) as e:
+            print(f"{t}: {e}")
+
+
 def cmd_universe(a):
     build_universe(a.market, source=a.source, out=a.out, per_industry=a.per_industry)
 
@@ -364,6 +394,18 @@ def main(argv=None):
     h.add_argument("--summary", action="store_true", help="count of each rating per date")
     h.add_argument("--csv", help="also save the result to a CSV file")
     h.set_defaults(func=cmd_history)
+
+    rs = sub.add_parser("research", help="NEW v2.8: does the score predict forward returns?")
+    rs.add_argument("--market", nargs="+", default=["us", "in"], choices=list(C.MARKETS))
+    rs.add_argument("--horizon", nargs="+", type=int, help=f"trading days (default {C.RESEARCH['horizons']})")
+    rs.add_argument("--write", action="store_true", help="also update outputs/<m>/research.json")
+    rs.add_argument("--csv", help="save the per-date ICs to a CSV file")
+    rs.set_defaults(func=cmd_research)
+
+    xp = sub.add_parser("explain", help="NEW v2.8: factor-by-factor breakdown of a quant score")
+    xp.add_argument("tickers", nargs="+", help="e.g. MAR NVDA TCS.NS")
+    xp.add_argument("--market", choices=list(C.MARKETS), help="default: from the suffix (.NS = India)")
+    xp.set_defaults(func=cmd_explain)
 
     u = sub.add_parser("universe", help="refresh a universe file")
     u.add_argument("--market", required=True, choices=list(C.MARKETS))
