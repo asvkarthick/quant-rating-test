@@ -1,8 +1,7 @@
 ticker,name,sector,quant_score,conviction,price,waiting_for,reason,date
-NUE,Nucor,Materials,4.83,5.069,278.66,portfolio full,Strong Buy 4.83 2 nights · momentum A+ · vol 34% (50th pct) Elevated · earnings in 30d,2026-12-28
-CBOE,Cboe Global Markets,Financials,4.8,4.889,375.5,portfolio full,Strong Buy 4.80 2 nights · momentum A+ · vol 37% (80th pct) Normal · earnings in 39d,2026-12-28
-TXN,Texas Instruments,Information Technology,4.53,4.783,295.19,portfolio full,Strong Buy 4.53 2 nights · momentum B+ · vol 49% (28th pct) Elevated · earnings in 29d,2026-12-28
-HPE,Hewlett Packard Enterprise,Information Technology,4.65,4.733,49.92,portfolio full,Strong Buy 4.65 2 nights · momentum A- · vol 67% (67th pct) Elevated · earnings in 64d,2026-12-28
-BR,Broadridge Financial Solutions,Industrials,4.51,4.706,197.42,portfolio full,Strong Buy 4.51 2 nights · momentum A- · vol 31% (44th pct) Normal · earnings in 36d,2026-12-28
-SPG,Simon Property Group,Real Estate,4.5,4.702,224.09,portfolio full,Strong Buy 4.50 2 nights · momentum B- · vol 20% (17th pct) Normal · earnings in 35d,2026-12-28
-TPR,"Tapestry, Inc.",Consumer Discretionary,4.75,4.66,130.84,portfolio full,Strong Buy 4.75 2 nights · momentum B- · vol 42% (76th pct) Normal · earnings in 38d,2026-12-28
+NUE,Nucor,Materials,4.83,5.069,283.85,portfolio full,Strong Buy 4.83 2 nights · momentum A+ · vol 34% (50th pct) Elevated · earnings in 29d,2026-12-29
+CBOE,Cboe Global Markets,Financials,4.79,4.879,379.87,portfolio full,Strong Buy 4.79 2 nights · momentum A+ · vol 37% (80th pct) Normal · earnings in 38d,2026-12-29
+BR,Broadridge Financial Solutions,Industrials,4.53,4.735,198.06,portfolio full,Strong Buy 4.53 2 nights · momentum A- · vol 31% (44th pct) Normal · earnings in 35d,2026-12-29
+TPR,"Tapestry, Inc.",Consumer Discretionary,4.78,4.716,133.83,portfolio full,Strong Buy 4.78 2 nights · momentum B- · vol 42% (76th pct) Normal · earnings in 37d,2026-12-29
+SPG,Simon Property Group,Real Estate,4.51,4.714,225.13,portfolio full,Strong Buy 4.51 2 nights · momentum B- · vol 20% (17th pct) Calm · earnings in 34d,2026-12-29
+HPE,Hewlett Packard Enterprise,Information Technology,4.63,4.699,49.1,portfolio full,Strong Buy 4.63 2 nights · momentum B+ · vol 67% (67th pct) Elevated · earnings in 63d,2026-12-29
