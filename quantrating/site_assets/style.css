@@ -173,3 +173,4 @@ th.gh,td.gc{text-align:center;padding-left:4px;padding-right:4px}
 .rbc{position:relative;height:16px}.rbc .rbz{position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #c5ced8}
 .rbc i{position:absolute;top:3px;height:10px;border-radius:2px}.rbc i.pos{background:#2f8f5b}.rbc i.neg{background:#b3261e}
 .rbars td.num{width:70px;text-align:right}
+.btlink{margin:8px 0 12px;background:#f4f8fd}.btlink a{font-weight:700}

@@ -262,3 +262,36 @@ RESEARCH = {
 
 # NEW v2.8: Bollinger bands (display only): N-day moving average +/- K standard deviations
 BOLLINGER = {"n": 20, "k": 2.0, "squeeze_pct": 10, "lookback": 126}
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.9: 5-year backtest (python -m quantrating backtest)
+# ---------------------------------------------------------------------------
+# The live model uses some data that has no history (forward P/E, consensus growth, analyst
+# revisions). The backtest keeps the same factors, weights, percentiles, caps, hysteresis and
+# signal rules, and swaps those metrics for point-in-time equivalents built from filings:
+BT_FACTORS = {
+    "value": {"pe_ttm": -1, "peg": -1, "ev_ebitda": -1, "ev_sales": -1, "ps_ttm": -1, "pb": -1, "p_fcf": -1},
+    "growth": {"rev_growth_yoy": +1, "eps_growth_yoy": +1, "rev_cagr_3y": +1, "ebitda_growth_yoy": +1},
+    "profitability": {"gross_margin": +1, "ebitda_margin": +1, "op_margin": +1, "net_margin": +1,
+                      "roe": +1, "roa": +1, "fcf_margin": +1},
+    "momentum": {"ret_1m": +1, "ret_3m": +1, "ret_6m": +1, "ret_9m": +1, "ret_12m": +1,
+                 "ret_12m_ex1m": +1, "px_vs_sma50": +1, "px_vs_sma200": +1},
+    # proxy for analyst revisions: how reported earnings / revenue moved in the last 90 days,
+    # plus EPS surprises (Yahoo earnings calendar) when available
+    "revisions": {"ni_chg_90d": +1, "rev_chg_90d": +1, "eps_surprise_last": +1,
+                  "eps_surprise_avg4": +1, "beat_count_4q": +1},
+}
+BACKTEST = {
+    "years": 5,
+    "freq": "weekly",            # weekly (last session of each week) | daily | monthly
+    "lookback_years": 2.2,       # price history before the start (12-month momentum, 2-year vol percentile)
+    "cost_bps": 10,              # trading cost per buy and per sell, in basis points
+    "top_n": 20,                 # "top 20 by score" basket
+    "horizons": [21, 63, 126, 252],
+    "sec_user_agent": "",        # or set the SEC_USER_AGENT environment variable ("Name email")
+    "lag_q": {"us": 45, "in": 60},   # yfinance statements: days after quarter end assumed public
+    "lag_a": {"us": 75, "in": 90},   # ... after fiscal year end
+    "surprises": True,           # EPS surprise history from Yahoo (one request per stock, cached)
+    "max_age_days": 7,           # reuse cached downloads this long
+}

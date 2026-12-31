@@ -1075,7 +1075,8 @@ def test_nightly_v28_hysteresis_benchmark_research_explain(tmp_path):
     h = pd.read_csv(hist / "in" / "2026-12-09.csv", index_col=0)
     assert {"quant_rating_raw", "rating_held"} <= set(h.columns)
     meta = json.load(open(out / "in" / "meta.json"))
-    assert meta["version"] == "2.8.0" and meta["comp_sd"] > 0
+    import quantrating
+    assert meta["version"] == quantrating.__version__ and meta["comp_sd"] > 0
     b = pd.read_csv(out / "in" / "benchmark.csv", index_col=0)
     assert list(b.index) == days
     rep = json.load(open(out / "in" / "research.json"))
@@ -1152,3 +1153,96 @@ def test_cli_research_and_explain(tmp_path, monkeypatch, capsys):
     o = capsys.readouterr().out
     assert "Research · IN" in o and "mean IC" in o and "weighted mean" in o and t in o
     assert len(pd.read_csv(tmp_path / "ic.csv")) == 2
+
+
+# ================================================================ NEW v2.9: backtest
+from quantrating import pit as PT
+from quantrating import backtest as BT
+FIX = os.path.join(os.path.dirname(__file__), "fixtures")
+
+
+def test_pit_sec_parser_on_real_apple_filings():
+    js = json.load(open(os.path.join(FIX, "aapl_companyfacts_subset.json")))
+    tl = PT.timeline(PT.parse_companyfacts(js))
+    at = lambda d, c: float(tl.loc[pd.Timestamp(d), c])
+    assert at("2026-01-31", "rev_ttm") == 435_617e6          # Q2-Q4 FY25 (Q4 = FY - 9M YTD) + Q1 FY26
+    assert at("2026-08-01", "rev_ttm") == 466_823e6
+    assert at("2026-11-04", "rev_ttm") == 478_834e6           # the 10-K: fiscal year 2026
+    assert at("2026-11-04", "rev_ttm1y") == 416_161e6
+    assert at("2026-08-01", "ocf_ttm") == 146_724e6           # cash flow is filed year-to-date only
+    assert at("2026-11-04", "ocf_ttm") == 145_097e6
+    assert at("2026-11-04", "eq") == 112_093e6 and at("2026-11-04", "eq_1y") == 73_733e6
+    assert at("2026-11-04", "shares") == 14_532_182_000
+    assert str(tl.index[0].date()) == "2025-02-01"            # known the day AFTER the filing
+
+
+def test_pit_no_lookahead_and_restatement():
+    facts = [{"c": "rev", "start": "2025-01-01", "end": "2025-12-31", "val": 100.0, "filed": "2026-02-10"},
+             {"c": "rev", "start": "2025-01-01", "end": "2025-12-31", "val": 90.0, "filed": "2026-06-01"},   # restated
+             {"c": "eq", "start": None, "end": "2025-12-31", "val": 50.0, "filed": "2026-02-10"}]
+    tl = {"X": PT.timeline(facts)}
+    d = pd.DatetimeIndex(["2026-02-10", "2026-02-11", "2026-05-31", "2026-06-02"])
+    m = PT.asof_matrix(tl, "rev_ttm", d)["X"]
+    assert math.isnan(m.iloc[0]) and m.iloc[1] == 100 and m.iloc[2] == 100 and m.iloc[3] == 90
+    yf_facts = PT.facts_from_frames({"a_is": pd.DataFrame({pd.Timestamp("2025-12-31"): [500.0]}, index=["Total Revenue"])}, 45, 75)
+    assert yf_facts[0]["filed"] == "2026-03-16"               # fixed lag when no filing date exists
+
+
+def test_raw_close_undoes_splits_and_metric_definitions():
+    idx = pd.bdate_range("2025-01-01", periods=6)
+    close = pd.DataFrame({"A": [25.0, 25, 25, 26, 26, 26]}, index=idx)      # split-adjusted
+    spl = pd.DataFrame({"A": [0, 0, 0, 4.0, 0, 0]}, index=idx)
+    raw = BT.raw_close(close, spl)["A"]
+    assert list(raw) == [100, 100, 100, 26, 26, 26]
+    # momentum: same as the nightly metrics.price_metrics on the same series
+    rng = np.random.default_rng(0)
+    days = pd.bdate_range("2023-01-02", periods=420)
+    a = pd.DataFrame({"S": 100 * np.exp(np.cumsum(rng.normal(0, 0.01, 420))),
+                      "BEN": 100 * np.exp(np.cumsum(rng.normal(0, 0.008, 420)))}, index=days)
+    pm, _, _ = BT.price_matrices(a, "BEN", days[-1:])
+    from quantrating.metrics import price_metrics
+    ref = price_metrics(a["S"], a["BEN"])
+    for k in ("ret_1m", "ret_12m", "ret_12m_ex1m", "px_vs_sma50", "px_vs_sma200", "vol_1y"):
+        assert pm[k]["S"].iloc[-1] == pytest.approx(ref[k], rel=1e-9)
+    from quantrating.volatility import close_vol_metrics
+    assert pm["hv20_pct"]["S"].iloc[-1] == pytest.approx(close_vol_metrics(a["S"].iloc[-504:])["hv20_pct"], abs=1e-9)
+
+
+def test_signal_portfolio_costs_and_stats():
+    idx = pd.bdate_range("2025-01-01", periods=5)
+    A = pd.DataFrame({"X": [10, 11, 12.1, 12.1, 12.1], "Y": [10, 10, 10, 11, 11]}, index=idx)
+    led = pd.DataFrame([{"ticker": "X", "opened": "2025-01-01", "closed": "2025-01-03"},
+                        {"ticker": "Y", "opened": "2025-01-02", "closed": None}])
+    port, n = BT.signal_portfolio(led, A, idx[0], idx[-1], cost_bps=10)
+    assert port.iloc[0] == pytest.approx(0.10 - 0.001)                         # day 2: X only, entry cost
+    assert port.iloc[1] == pytest.approx(((0.10 - 0.001) + (0.0 - 0.001)) / 2)  # X exits (cost), Y enters (cost)
+    assert port.iloc[2] == pytest.approx(0.10) and list(n) == [1, 2, 1, 1]
+    s = BT.series_stats(pd.Series([0.01] * 252), pd.Series([0.005] * 252))
+    assert s["cagr"] == pytest.approx(1.01 ** 252 - 1) and s["max_dd"] == 0
+
+
+def test_backtest_offline_end_to_end(tmp_path, capsys):
+    s = BT.run_backtest("us", offline=True, limit=36, years=2.5, freq="monthly", out_dir=str(tmp_path / "us"),
+                        progress=False, synthetic_premium=0.5)               # strong planted premium
+    for f in ("summary.json", "equity.csv", "trades.csv", "signals.csv", "forward.csv", "coverage.csv", "report.html"):
+        assert (tmp_path / "us" / f).exists()
+    assert s["n_dates"] in (30, 31) and s["offline"] and s["rated_mean"] > 0.95
+    st = s["stats"]
+    assert st["Strong Buy"]["cagr"] > st["Strong Sell"]["cagr"]                  # the planted premium shows
+    r126 = [r for r in s["research"] if r["h"] == 126][0]
+    assert r126["mean_ic"] > 0 and r126["spread"] > 0
+    ev = pd.read_csv(tmp_path / "us" / "signals.csv")
+    assert (ev[ev.action == "BUY"].groupby("date").size() == 1).all()            # one BUY of the day per date
+    assert len(list((tmp_path / "us" / "history" / "us").glob("*.csv"))) == s["n_dates"]
+    eq = pd.read_csv(tmp_path / "us" / "equity.csv", index_col=0)
+    assert {"signals", "top", "Strong Buy", "index", "n_positions"} <= set(eq.columns)
+    assert "Backtest" in open(tmp_path / "us" / "report.html").read()
+    assert "Signal portfolio" in BT.format_summary(s)
+
+
+def test_backtest_rule_overrides():
+    r = BT.apply_rule_overrides(RC.cfg(), ["buy.max_open=40", "sell.confirm_days.Sell=1", "buy.daily_pick=false"])
+    assert r["buy"]["max_open"] == 40 and r["sell"]["confirm_days"] == {"Sell": 1, "Strong Sell": 1}
+    assert r["buy"]["daily_pick"] is False and C.RECOMMEND["buy"]["max_open"] == 20      # config untouched
+    with pytest.raises(KeyError):
+        BT.apply_rule_overrides(RC.cfg(), ["buy.nope=1"])

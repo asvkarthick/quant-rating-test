@@ -8,6 +8,7 @@
   recommend NEW v2.6: buy / sell recommendation signals (model output, not advice)
   research  NEW v2.8: does the score predict returns? rank IC, quintiles, by rating, stability
   explain   NEW v2.8: exact breakdown of a stock's quant score (factor contributions)
+  backtest  NEW v2.9: replay the model and the buy / sell signals over the last 5 years
   universe  refresh a universe file (S&P 500, Nifty 500 or Yahoo industries)
 """
 import argparse
@@ -289,6 +290,17 @@ def cmd_explain(a):                                                    # NEW v2.
             print(f"{t}: {e}")
 
 
+def cmd_backtest(a):                                                   # NEW v2.9
+    from . import backtest as BT
+    for m in a.market:
+        s = BT.run_backtest(m, years=a.years, start=a.start, end=a.end, freq=a.freq, offline=a.offline,
+                            limit=a.limit, cost_bps=a.cost_bps, surprises=not a.no_surprises,
+                            use_sec=not a.no_sec, out_dir=(os.path.join(a.out, m) if a.out else None),
+                            max_age_days=a.max_age, save_history=not a.no_history,
+                            rule_overrides=a.rule)
+        print(BT.format_summary(s) + "\n")
+
+
 def cmd_universe(a):
     build_universe(a.market, source=a.source, out=a.out, per_industry=a.per_industry)
 
@@ -406,6 +418,26 @@ def main(argv=None):
     xp.add_argument("tickers", nargs="+", help="e.g. MAR NVDA TCS.NS")
     xp.add_argument("--market", choices=list(C.MARKETS), help="default: from the suffix (.NS = India)")
     xp.set_defaults(func=cmd_explain)
+
+    bt = sub.add_parser("backtest", help="NEW v2.9: replay the model and signals over past years")
+    bt.add_argument("--market", nargs="+", default=["us"], choices=list(C.MARKETS))
+    bt.add_argument("--years", type=float, default=C.BACKTEST["years"])
+    bt.add_argument("--start", help="YYYY-MM-DD (default: --years before --end)")
+    bt.add_argument("--end", help="YYYY-MM-DD (default: yesterday)")
+    bt.add_argument("--freq", choices=["weekly", "daily", "monthly"], default=C.BACKTEST["freq"],
+                    help="rating dates (weekly = last session of each week)")
+    bt.add_argument("--cost-bps", type=float, default=C.BACKTEST["cost_bps"])
+    bt.add_argument("--limit", type=int, help="first N stocks only (quick test)")
+    bt.add_argument("--offline", action="store_true", help="synthetic data, no network")
+    bt.add_argument("--no-sec", action="store_true", help="skip SEC filings (yfinance statements only)")
+    bt.add_argument("--no-surprises", action="store_true", help="skip the EPS surprise history")
+    bt.add_argument("--no-history", action="store_true", help="do not save the rating of every date")
+    bt.add_argument("--max-age", type=float, default=C.BACKTEST["max_age_days"], help="reuse cached downloads (days)")
+    bt.add_argument("--rule", action="append", metavar="KEY=VALUE",
+                    help="change a signal rule for this run, e.g. buy.max_open=40 or "
+                         "sell.confirm_days.Sell=1 (repeatable; see config.RECOMMEND)")
+    bt.add_argument("--out", help="output folder (default backtest/)")
+    bt.set_defaults(func=cmd_backtest)
 
     u = sub.add_parser("universe", help="refresh a universe file")
     u.add_argument("--market", required=True, choices=list(C.MARKETS))

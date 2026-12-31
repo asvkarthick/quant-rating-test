@@ -111,8 +111,13 @@ def _num_grade(s):
 
 
 def horizon_stats(frames, bench, h, q=None):
+    return summarize_rows(forward_returns(frames, bench, h), h, q)
+
+
+def summarize_rows(rows, h, q=None):
+    """CHANGED v2.9: the statistics part of horizon_stats, reusable by the backtest.
+    rows: [(date, end_date, frame, excess_return Series, basis)]."""
     q = q or C.RESEARCH["quantiles"]
-    rows = forward_returns(frames, bench, h)
     res = {"h": h, "n_dates": len(rows), "dates": [], "basis": None}
     if not rows:
         return res

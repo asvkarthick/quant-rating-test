@@ -335,7 +335,17 @@
 
   /* ---------- NEW v2.8 (S1): research - does the score predict returns? ---------- */
   var RESH = null;
+  function loadBacktest(m, cb) {                                       /* NEW v2.9 */
+    window.QR_BT = window.QR_BT || {};
+    if (m in window.QR_BT) return cb && cb();
+    var s = document.createElement("script");
+    s.src = "data/backtest_" + m + ".js?v=" + encodeURIComponent(window.QR_BUILT || "");
+    s.onload = function () { if (!(m in window.QR_BT)) window.QR_BT[m] = null; if (cb) cb(); };
+    s.onerror = function () { window.QR_BT[m] = null; if (cb) cb(); };
+    document.body.appendChild(s);
+  }
   function loadResearch(m, cb) {
+    loadBacktest(m, function () { if (S.tab === "research") render(); });
     window.QR_RES = window.QR_RES || {};
     if (m in window.QR_RES) return cb && cb();
     var s = document.createElement("script");
@@ -388,6 +398,13 @@
       (st.top_turnover == null ? "" : " · top quintile turnover " + (st.top_turnover * 100).toFixed(1) + "% per night") + ".</p>" +
       '<p class="sub">Rank IC = Spearman correlation of tonight\'s scores with each stock\'s return over the next h trading days. ' +
       "0.02–0.05 is useful for equity factors; the t-stat uses non-overlapping dates only. Short horizons and few dates are mostly noise. Educational project, not investment advice.</p>";
+    var bt = (window.QR_BT || {})[S.market];                          /* NEW v2.9: link to the backtest */
+    if (bt) {
+      var sg = bt.signals || {}, ix = bt.index || {};
+      html = '<div class="rcard btlink"><b>' + (bt.offline ? "Backtest (synthetic demo data)" : "5-year backtest") + "</b> · " + esc(bt.start) + " → " + esc(bt.end) +
+        " · signal portfolio " + pc(sg.cagr) + " a year vs " + esc(bt.benchmark_name || "index") + " " + pc(ix.cagr) + " · max drawdown " + pc(sg.max_dd) +
+        ' · <a href="backtest/' + S.market + '.html" target="_blank" rel="noopener">open the full report</a></div>' + html;
+    }
     box.innerHTML = html;
     Array.prototype.forEach.call(box.querySelectorAll(".rtab tr[data-h]"), function (tr) { tr.onclick = function () { RESH = +tr.dataset.h; renderResearch(); }; });
   }

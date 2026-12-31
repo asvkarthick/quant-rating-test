@@ -235,6 +235,20 @@ def build_site(out_dir="site", markets=("us", "in"), days=365, out_root=None,
         if rep_txt:
             with open(os.path.join(out_dir, "data", f"research_{m}.js"), "w") as g:
                 g.write("window.QR_RES=window.QR_RES||{};window.QR_RES[%s]=" % json.dumps(m) + rep_txt + ";\n")
+        bt = os.path.join(C.ROOT, "backtest", m)                             # NEW v2.9: backtest report
+        if os.path.exists(os.path.join(bt, "report.html")):
+            os.makedirs(os.path.join(out_dir, "backtest"), exist_ok=True)
+            shutil.copy(os.path.join(bt, "report.html"), os.path.join(out_dir, "backtest", f"{m}.html"))
+            try:
+                with open(os.path.join(bt, "summary.json")) as f:
+                    bs = json.load(f)
+                keep = {k: bs.get(k) for k in ("start", "end", "freq", "n_stocks", "benchmark_name", "offline", "version")}
+                keep["signals"] = (bs.get("stats") or {}).get("signals", {})
+                keep["index"] = (bs.get("stats") or {}).get("index", {})
+                with open(os.path.join(out_dir, "data", f"backtest_{m}.js"), "w") as g:
+                    g.write("window.QR_BT=window.QR_BT||{};window.QR_BT[%s]=" % json.dumps(m) + json.dumps(keep) + ";\n")
+            except Exception as e:  # noqa: BLE001
+                log(f"[site] {m}: backtest summary skipped ({e})")
         from .history import write_site_history                            # NEW v2.3
         for etf in (False, True):
             n = write_site_history(m, etf, os.path.join(out_dir, "data", "hist"), days, history_root)

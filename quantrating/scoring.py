@@ -60,10 +60,30 @@ def _prep(df, col):
     return x
 
 
+def _group_rank_pct(x, keys, sign, winsor=True):
+    """CHANGED v2.9: vectorised _rank_pct within groups (same result, ~20x faster).
+    Winsorise finite values at the group's 5th/95th percentile (groups with >= 5 finite
+    values), then (rank - 1) / (N - 1) * 100 with average ranks; a group of one gets 50."""
+    keys = pd.Series(keys, index=x.index)
+    fin = x.where(np.isfinite(x))
+    if winsor:
+        g = fin.groupby(keys)
+        nf = g.transform("count")
+        lo = keys.map(g.quantile(0.05))
+        hi = keys.map(g.quantile(0.95))
+        clip = np.isfinite(x) & (nf >= 5)
+        x = x.where(~clip, x.clip(lo, hi, axis=0))
+    v = sign * x
+    gv = v.groupby(keys)
+    n = gv.transform("count")
+    r = (gv.rank(method="average") - 1) / (n - 1) * 100
+    r = r.where(n != 1, 50.0)
+    return r.where(v.notna() & keys.notna())
+
+
 def sector_percentile(df, col, sign):
     """Percentile of a metric within each sector (column 'sector')."""
-    x = _prep(df, col)
-    return x.groupby(df["sector"], group_keys=False).apply(lambda s: _rank_pct(s, sign))
+    return _group_rank_pct(_prep(df, col), df["sector"], sign)
 
 
 def market_percentile(df, col, sign):
@@ -72,9 +92,8 @@ def market_percentile(df, col, sign):
 
 def industry_percentile(df, col, sign):
     """NEW v2.8 (S6): percentile within each (sector, industry) group."""
-    x = _prep(df, col)
     key = df["sector"].astype(str) + "|" + df["industry"].fillna("").astype(str)
-    return x.groupby(key, group_keys=False).apply(lambda s: _rank_pct(s, sign))
+    return _group_rank_pct(_prep(df, col), key, sign)
 
 
 def industry_weight(df, col, k=None):
@@ -105,8 +124,9 @@ def blended_percentile(df, col, sign, sector_weight=None, industry_k=None):
     k = C.INDUSTRY_K if industry_k is None else industry_k
     if k and "industry" in df.columns:
         wi = industry_weight(df, col, k)
-        ip = industry_percentile(df, col, sign)
-        out = (wi * ip + (1 - wi) * out).where(ip.notna(), out)
+        if (wi > 0).any():                       # CHANGED v2.9: skip when no industry labels
+            ip = industry_percentile(df, col, sign)
+            out = (wi * ip + (1 - wi) * out).where(ip.notna(), out)
     return out.where(sp.notna() | mp.notna())
 
 
@@ -155,8 +175,11 @@ def apply_hysteresis(res, prev, margin=None):
     return res
 
 
-def score_universe(mt, weights=None, sector_weight=None, require_analysts=True):
+def score_universe(mt, weights=None, sector_weight=None, require_analysts=True, factors=None):
+    """CHANGED v2.9: `factors` ({factor: {metric: sign}}) replaces config.FACTORS (the backtest
+    uses the point-in-time metric set config.BT_FACTORS)."""
     weights = weights or C.WEIGHTS
+    factors = factors or C.FACTORS
     cols = ["name", "sector", "industry", "market_cap", "price", "currency", "n_analysts", "vol_1y"]
     if "indices" in mt.columns:                       # NEW: carry index tags into the results
         cols.insert(2, "indices")
@@ -164,7 +187,7 @@ def score_universe(mt, weights=None, sector_weight=None, require_analysts=True):
     cols += [c for c in EARN_COLS if c in mt.columns]  # NEW v2.5: earnings dates
     out = mt[cols].copy()
     pct = pd.DataFrame(index=mt.index)
-    for factor, metrics in C.FACTORS.items():
+    for factor, metrics in factors.items():
         cols = list(metrics)
         for m, sign in metrics.items():
             pct[m] = blended_percentile(mt, m, sign, sector_weight)
