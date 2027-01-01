@@ -1,1 +1,1 @@
-{"market": "in", "as_of": "2026-12-30", "source": "Yahoo Finance via yfinance", "generated": "2026-12-31T22:49:50", "n_universe": 138, "n_rated": 138, "bench_close": 25078.6504, "comp_mean": 48.645950675335115, "comp_sd": 15.102362742479945, "n_held": 11, "version": "2.9.0"}
+{"market": "in", "as_of": "2026-12-31", "source": "Yahoo Finance via yfinance", "generated": "2027-01-01T09:43:54", "n_universe": 138, "n_rated": 138, "bench_close": 25309.9004, "comp_mean": 48.64783705400994, "comp_sd": 15.302944536419023, "n_held": 12, "version": "2.9.0"}

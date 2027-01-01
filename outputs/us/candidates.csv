@@ -1,13 +1,12 @@
 ticker,name,sector,quant_score,conviction,price,waiting_for,reason,date
 TRV,Travelers Companies (The),Financials,4.81,5.15,383.08,portfolio full,Strong Buy 4.81 2 nights · momentum B+ · vol 21% (12th pct) Normal · earnings in 21d,2026-12-31
 NUE,Nucor,Materials,4.82,5.06,273.97,portfolio full,Strong Buy 4.82 2 nights · momentum A+ · vol 34% (50th pct) Elevated · earnings in 27d,2026-12-31
-MMM,3M,Industrials,4.69,5.038,185.69,portfolio full,Strong Buy 4.69 2 nights · momentum A · vol 28% (23th pct) Normal · earnings in 19d,2026-12-31
-ABBV,AbbVie,Health Care,4.62,4.943,290.78,portfolio full,Strong Buy 4.62 2 nights · momentum B · vol 25% (8th pct) Calm · earnings in 34d,2026-12-31
+MMM,3M,Industrials,4.68,5.024,185.69,portfolio full,Strong Buy 4.68 2 nights · momentum A · vol 28% (23th pct) Normal · earnings in 19d,2026-12-31
+ABBV,AbbVie,Health Care,4.63,4.952,290.78,portfolio full,Strong Buy 4.63 2 nights · momentum B · vol 25% (8th pct) Calm · earnings in 34d,2026-12-31
 EXPD,Expeditors International,Industrials,4.63,4.941,203.53,portfolio full,Strong Buy 4.63 2 nights · momentum A+ · vol 30% (36th pct) Calm · earnings in 47d,2026-12-31
-BR,Broadridge Financial Solutions,Industrials,4.68,4.91,196.21,portfolio full,Strong Buy 4.68 2 nights · momentum A- · vol 31% (44th pct) Normal · earnings in 33d,2026-12-31
-SPG,Simon Property Group,Real Estate,4.65,4.908,218.4,portfolio full,Strong Buy 4.65 2 nights · momentum B · vol 20% (17th pct) Normal · earnings in 32d,2026-12-31
+BR,Broadridge Financial Solutions,Industrials,4.67,4.9,196.21,portfolio full,Strong Buy 4.67 2 nights · momentum A- · vol 31% (44th pct) Normal · earnings in 33d,2026-12-31
+SPG,Simon Property Group,Real Estate,4.63,4.877,218.4,portfolio full,Strong Buy 4.63 2 nights · momentum B · vol 20% (17th pct) Normal · earnings in 32d,2026-12-31
 NDAQ,"Nasdaq, Inc.",Financials,4.69,4.873,114.59,portfolio full,Strong Buy 4.69 2 nights · momentum A · vol 29% (58th pct) Normal · earnings in 28d,2026-12-31
-SJM,J.M. Smucker Company (The),Consumer Staples,4.62,4.844,128.47,portfolio full,Strong Buy 4.62 2 nights · momentum A+ · vol 29% (53th pct) Calm · earnings in 56d,2026-12-31
 GM,General Motors,Consumer Discretionary,4.59,4.827,90.31,portfolio full,Strong Buy 4.59 2 nights · momentum A+ · vol 36% (50th pct) Normal · earnings in 27d,2026-12-31
 PDD,PDD Holdings,Consumer Discretionary,4.77,4.82,86.48,portfolio full,Strong Buy 4.77 2 nights · momentum B- · vol 36% (48th pct) Normal · earnings in 84d,2026-12-31
 TPR,"Tapestry, Inc.",Consumer Discretionary,4.74,4.689,132.15,portfolio full,Strong Buy 4.74 2 nights · momentum B · vol 42% (76th pct) Normal · earnings in 35d,2026-12-31
