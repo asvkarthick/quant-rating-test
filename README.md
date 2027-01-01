@@ -77,4 +77,19 @@ With no network, add `--offline` to `rate`, `nightly` or `charts` to use synthet
 
 Tuning constants (weights, sector/market blend, `INDUSTRY_K`, `RATING_HYSTERESIS`, grade cut-offs, cap rules, `RESEARCH`, `BOLLINGER`) are in `quantrating/config.py`.
 
+## Backtesting
+
+python -m quantrating backtest --market us --years 5
+
+# To change the number of open stocks
+python -m quantrating backtest --market us --years 5 --rule buy.max_open=40 --out backtest-variants/open40
+
+# To compare several sizes in one go
+for n in 10 20 30 40 60; do
+  ps=$(( n <= 40 ? 4 : n / 7 + 1 ))
+  python -m quantrating backtest --market us --years 5 --no-history \
+    --rule buy.max_open=$n --rule buy.max_per_sector=$ps \
+    --out backtest-variants/open$n | grep -E "Signal portfolio|signals:"
+done
+
 Data comes from Yahoo Finance through the unofficial yfinance library, for personal and educational use. Not affiliated with Yahoo or Seeking Alpha.
