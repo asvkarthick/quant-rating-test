@@ -1,139 +1,501 @@
 ticker,name,sector
-HDFCBANK.NS,HDFC Bank,Financials
-ICICIBANK.NS,ICICI Bank,Financials
-SBIN.NS,State Bank of India,Financials
-KOTAKBANK.NS,Kotak Mahindra Bank,Financials
-AXISBANK.NS,Axis Bank,Financials
-BAJFINANCE.NS,Bajaj Finance,Financials
-BAJAJFINSV.NS,Bajaj Finserv,Financials
-INDUSINDBK.NS,IndusInd Bank,Financials
-SBILIFE.NS,SBI Life Insurance,Financials
-HDFCLIFE.NS,HDFC Life Insurance,Financials
-ICICIPRULI.NS,ICICI Prudential Life,Financials
-ICICIGI.NS,ICICI Lombard General Insurance,Financials
-SHRIRAMFIN.NS,Shriram Finance,Financials
-CHOLAFIN.NS,Cholamandalam Investment,Financials
-PFC.NS,Power Finance Corporation,Financials
-RECLTD.NS,REC Ltd,Financials
+360ONE.NS,360 ONE WAM Ltd.,Financials
+ABB.NS,ABB India Ltd.,Industrials
+ACC.NS,ACC Ltd.,Materials
+ACMESOLAR.NS,ACME Solar Holdings Ltd.,Utilities
+AIAENG.NS,AIA Engineering Ltd.,Industrials
+APLAPOLLO.NS,APL Apollo Tubes Ltd.,Industrials
+AUBANK.NS,AU Small Finance Bank Ltd.,Financials
+AWL.NS,AWL Agri Business Ltd.,Consumer Staples
+AADHARHFC.NS,Aadhar Housing Finance Ltd.,Financials
+AARTIIND.NS,Aarti Industries Ltd.,Materials
+AAVAS.NS,Aavas Financiers Ltd.,Financials
+ABBOTINDIA.NS,Abbott India Ltd.,Health Care
+ACE.NS,Action Construction Equipment Ltd.,Industrials
+ACUTAAS.NS,Acutaas Chemicals Ltd.,Health Care
+ADANIENSOL.NS,Adani Energy Solutions Ltd.,Utilities
+ADANIENT.NS,Adani Enterprises Ltd.,Materials
+ADANIGREEN.NS,Adani Green Energy Ltd.,Utilities
+ADANIPORTS.NS,Adani Ports and Special Economic Zone Ltd.,Industrials
+ADANIPOWER.NS,Adani Power Ltd.,Utilities
+ATGL.NS,Adani Total Gas Ltd.,Energy
+ABCAPITAL.NS,Aditya Birla Capital Ltd.,Financials
+ABREL.NS,Aditya Birla Real Estate Ltd.,Real Estate
+ABSLAMC.NS,Aditya Birla Sun Life AMC Ltd.,Financials
+CPPLUS.NS,Aditya Infotech Ltd.,Industrials
+AEGISLOG.NS,Aegis Logistics Ltd.,Energy
+AEGISVOPAK.NS,Aegis Vopak Terminals Ltd.,Energy
+AETHER.NS,Aether Industries Ltd.,Materials
+AFCONS.NS,Afcons Infrastructure Ltd.,Industrials
+AFFLE.NS,Affle 3i Ltd.,Information Technology
+AJANTPHARM.NS,Ajanta Pharmaceuticals Ltd.,Health Care
+ALKEM.NS,Alkem Laboratories Ltd.,Health Care
+ABDL.NS,Allied Blenders and Distillers Ltd.,Consumer Staples
+ARE&M.NS,Amara Raja Energy & Mobility Ltd.,Consumer Discretionary
+AMBER.NS,Amber Enterprises India Ltd.,Consumer Discretionary
+AMBUJACEM.NS,Ambuja Cements Ltd.,Materials
+ANANDRATHI.NS,Anand Rathi Wealth Ltd.,Financials
+ANANTRAJ.NS,Anant Raj Ltd.,Real Estate
+ANGELONE.NS,Angel One Ltd.,Financials
+ANTHEM.NS,Anthem Biosciences Ltd.,Health Care
+ANURAS.NS,Anupam Rasayan India Ltd.,Materials
+APARINDS.NS,Apar Industries Ltd.,Industrials
+APOLLOHOSP.NS,Apollo Hospitals Enterprise Ltd.,Health Care
+APOLLOTYRE.NS,Apollo Tyres Ltd.,Consumer Discretionary
+APTUS.NS,Aptus Value Housing Finance India Ltd.,Financials
+ASAHIINDIA.NS,Asahi India Glass Ltd.,Consumer Discretionary
+ASHOKLEY.NS,Ashok Leyland Ltd.,Industrials
+ASIANPAINT.NS,Asian Paints Ltd.,Consumer Discretionary
+ASTERDM.NS,Aster DM Quality Care Ltd.,Health Care
+ASTRAL.NS,Astral Ltd.,Industrials
+ATHERENERG.NS,Ather Energy Ltd.,Consumer Discretionary
+ATUL.NS,Atul Ltd.,Materials
+AUROPHARMA.NS,Aurobindo Pharma Ltd.,Health Care
+AIIL.NS,Authum Investment & Infrastructure Ltd.,Financials
+AVANTIFEED.NS,Avanti Feeds Ltd.,Consumer Staples
+DMART.NS,Avenue Supermarts Ltd.,Consumer Discretionary
+AXISBANK.NS,Axis Bank Ltd.,Financials
+AZAD.NS,Azad Engineering Ltd.,Industrials
+BEML.NS,BEML Ltd.,Industrials
+BLS.NS,BLS International Services Ltd.,Consumer Discretionary
+BSE.NS,BSE Ltd.,Financials
+BAGMANE.NS,Bagmane Prime Office REIT,Real Estate
+BAJAJ-AUTO.NS,Bajaj Auto Ltd.,Consumer Discretionary
+BAJFINANCE.NS,Bajaj Finance Ltd.,Financials
+BAJAJFINSV.NS,Bajaj Finserv Ltd.,Financials
+BAJAJHLDNG.NS,Bajaj Holdings & Investment Ltd.,Financials
+BAJAJHFL.NS,Bajaj Housing Finance Ltd.,Financials
+BALKRISIND.NS,Balkrishna Industries Ltd.,Consumer Discretionary
+BALRAMCHIN.NS,Balrampur Chini Mills Ltd.,Consumer Staples
+BANDHANBNK.NS,Bandhan Bank Ltd.,Financials
 BANKBARODA.NS,Bank of Baroda,Financials
-PNB.NS,Punjab National Bank,Financials
+BANKINDIA.NS,Bank of India,Financials
+MAHABANK.NS,Bank of Maharashtra,Financials
+BATAINDIA.NS,Bata India Ltd.,Consumer Discretionary
+BELRISE.NS,Belrise Industries Ltd.,Consumer Discretionary
+BERGEPAINT.NS,Berger Paints India Ltd.,Consumer Discretionary
+BHARATCOAL.NS,Bharat Coking Coal Ltd.,Energy
+BDL.NS,Bharat Dynamics Ltd.,Industrials
+BEL.NS,Bharat Electronics Ltd.,Industrials
+BHARATFORG.NS,Bharat Forge Ltd.,Consumer Discretionary
+BHEL.NS,Bharat Heavy Electricals Ltd.,Industrials
+BPCL.NS,Bharat Petroleum Corporation Ltd.,Energy
+BHARTIARTL.NS,Bharti Airtel Ltd.,Communication Services
+BHARTIHEXA.NS,Bharti Hexacom Ltd.,Communication Services
+GROWW.NS,Billionbrains Garage Ventures Ltd.,Financials
+BIOCON.NS,Biocon Ltd.,Health Care
+BSOFT.NS,Birlasoft Ltd.,Information Technology
+BBOX.NS,Black Box Ltd.,Information Technology
+BLUESTARCO.NS,Blue Star Ltd.,Consumer Discretionary
+BOSCHLTD.NS,Bosch Ltd.,Consumer Discretionary
+FIRSTCRY.NS,Brainbees Solutions Ltd.,Consumer Discretionary
+BRIGADE.NS,Brigade Enterprises Ltd.,Real Estate
+BRITANNIA.NS,Britannia Industries Ltd.,Consumer Staples
+BIRET.NS,Brookfield India Real Estate Trust,Real Estate
+CCL.NS,CCL Products (I) Ltd.,Consumer Staples
+CESC.NS,CESC Ltd.,Utilities
+CGPOWER.NS,CG Power and Industrial Solutions Ltd.,Industrials
+CIEINDIA.NS,CIE Automotive India Ltd.,Consumer Discretionary
+CRISIL.NS,CRISIL Ltd.,Financials
+CANFINHOME.NS,Can Fin Homes Ltd.,Financials
 CANBK.NS,Canara Bank,Financials
-MUTHOOTFIN.NS,Muthoot Finance,Financials
+CANHLIFE.NS,Canara HSBC Life Insurance Company Ltd.,Financials
+CAPLIPOINT.NS,Caplin Point Laboratories Ltd.,Health Care
+CGCL.NS,Capri Global Capital Ltd.,Financials
+CARBORUNIV.NS,Carborundum Universal Ltd.,Industrials
+CARTRADE.NS,Cartrade Tech Ltd.,Consumer Discretionary
+CASTROLIND.NS,Castrol India Ltd.,Energy
+CEATLTD.NS,Ceat Ltd.,Consumer Discretionary
+CEMPRO.NS,Cemindia Projects Ltd.,Industrials
+CENTRALBK.NS,Central Bank of India,Financials
+CDSL.NS,Central Depository Services (India) Ltd.,Financials
+CMPDI.NS,Central Mine Planning & Design Institute Ltd.,Industrials
+CHAMBLFERT.NS,Chambal Fertilizers & Chemicals Ltd.,Materials
+CHENNPETRO.NS,Chennai Petroleum Corporation Ltd.,Energy
+CHOICEIN.NS,Choice International Ltd.,Financials
+CHOLAHLDNG.NS,Cholamandalam Financial Holdings Ltd.,Financials
+CHOLAFIN.NS,Cholamandalam Investment and Finance Company Ltd.,Financials
+CIPLA.NS,Cipla Ltd.,Health Care
+CUB.NS,City Union Bank Ltd.,Financials
+CLEANMAX.NS,Clean Max Enviro Energy Solutions Ltd.,Utilities
+CLEAN.NS,Clean Science and Technology Ltd.,Materials
+COALINDIA.NS,Coal India Ltd.,Energy
+COCHINSHIP.NS,Cochin Shipyard Ltd.,Industrials
+COFORGE.NS,Coforge Ltd.,Information Technology
+COHANCE.NS,Cohance Lifesciences Ltd.,Health Care
+COLPAL.NS,Colgate Palmolive (India) Ltd.,Consumer Staples
+CAMS.NS,Computer Age Management Services Ltd.,Financials
+CONCORDBIO.NS,Concord Biotech Ltd.,Health Care
+CONCOR.NS,Container Corporation of India Ltd.,Industrials
+COROMANDEL.NS,Coromandel International Ltd.,Materials
+CRAFTSMAN.NS,Craftsman Automation Ltd.,Consumer Discretionary
+CREDITACC.NS,CreditAccess Grameen Ltd.,Financials
+CROMPTON.NS,Crompton Greaves Consumer Electricals Ltd.,Consumer Discretionary
+CUMMINSIND.NS,Cummins India Ltd.,Industrials
+CUPID.NS,Cupid Ltd.,Consumer Staples
+CYIENT.NS,Cyient Ltd.,Information Technology
+DLF.NS,DLF Ltd.,Real Estate
+DOMS.NS,DOMS Industries Ltd.,Consumer Staples
+DABUR.NS,Dabur India Ltd.,Consumer Staples
+DALBHARAT.NS,Dalmia Bharat Ltd.,Materials
+DATAPATTNS.NS,Data Patterns (India) Ltd.,Industrials
+DEEPAKFERT.NS,Deepak Fertilisers & Petrochemicals Corp. Ltd.,Materials
+DEEPAKNTR.NS,Deepak Nitrite Ltd.,Materials
+DELHIVERY.NS,Delhivery Ltd.,Industrials
+DEVYANI.NS,Devyani International Ltd.,Consumer Discretionary
+DHOOTTRANS.NS,Dhoot Transmission Ltd.,Consumer Discretionary
+DIVISLAB.NS,Divi's Laboratories Ltd.,Health Care
+DIXON.NS,Dixon Technologies (India) Ltd.,Consumer Discretionary
+LALPATHLAB.NS,Dr. Lal Path Labs Ltd.,Health Care
+DRREDDY.NS,Dr. Reddy's Laboratories Ltd.,Health Care
+EIDPARRY.NS,E.I.D. Parry (India) Ltd.,Consumer Staples
+EIHOTEL.NS,EIH Ltd.,Consumer Discretionary
+EMBASSY.NS,EMBASSY OFFICE PARKS REIT,Real Estate
+EICHERMOT.NS,Eicher Motors Ltd.,Consumer Discretionary
+ELECON.NS,Elecon Engineering Co. Ltd.,Industrials
+ELGIEQUIP.NS,Elgi Equipments Ltd.,Industrials
+EMAMILTD.NS,Emami Ltd.,Consumer Staples
+EMCURE.NS,Emcure Pharmaceuticals Ltd.,Health Care
+EMMVEE.NS,Emmvee Photovoltaic Power Ltd.,Industrials
+ENDURANCE.NS,Endurance Technologies Ltd.,Consumer Discretionary
+ENGINERSIN.NS,Engineers India Ltd.,Industrials
+ESCORTS.NS,Escorts Kubota Ltd.,Industrials
+ETERNAL.NS,Eternal Ltd.,Consumer Discretionary
+EXIDEIND.NS,Exide Industries Ltd.,Consumer Discretionary
+NYKAA.NS,FSN E-Commerce Ventures Ltd.,Consumer Discretionary
+FEDERALBNK.NS,Federal Bank Ltd.,Financials
+FACT.NS,Fertilisers and Chemicals Travancore Ltd.,Materials
+FINCABLES.NS,Finolex Cables Ltd.,Industrials
+FSL.NS,Firstsource Solutions Ltd.,Industrials
+FIVESTAR.NS,Five-Star Business Finance Ltd.,Financials
+FORCEMOT.NS,Force Motors Ltd.,Consumer Discretionary
+FORTIS.NS,Fortis Healthcare Ltd.,Health Care
+FRACTAL.NS,Fractal Analytics Ltd.,Information Technology
+GAIL.NS,GAIL (India) Ltd.,Energy
+GVT&D.NS,GE Vernova T&D India Ltd.,Industrials
+GMRAIRPORT.NS,GMR Airports Ltd.,Industrials
+GABRIEL.NS,Gabriel India Ltd.,Consumer Discretionary
+GALLANTT.NS,Gallantt Ispat Ltd.,Industrials
+GRSE.NS,Garden Reach Shipbuilders & Engineers Ltd.,Industrials
+GICRE.NS,General Insurance Corporation of India,Financials
+GILLETTE.NS,Gillette India Ltd.,Consumer Staples
+GLAND.NS,Gland Pharma Ltd.,Health Care
+GLAXO.NS,Glaxosmithkline Pharmaceuticals Ltd.,Health Care
+GLENMARK.NS,Glenmark Pharmaceuticals Ltd.,Health Care
+MEDANTA.NS,Global Health Ltd.,Health Care
+GPIL.NS,Godawari Power & Ispat Ltd.,Industrials
+GODFRYPHLP.NS,Godfrey Phillips India Ltd.,Consumer Staples
+GODREJCP.NS,Godrej Consumer Products Ltd.,Consumer Staples
+GODREJIND.NS,Godrej Industries Ltd.,Industrials
+GODREJPROP.NS,Godrej Properties Ltd.,Real Estate
+GRANULES.NS,Granules India Ltd.,Health Care
+GRAPHITE.NS,Graphite India Ltd.,Industrials
+GRASIM.NS,Grasim Industries Ltd.,Materials
+GRAVITA.NS,Gravita India Ltd.,Materials
+GESHIP.NS,Great Eastern Shipping Co. Ltd.,Industrials
+FLUOROCHEM.NS,Gujarat Fluorochemicals Ltd.,Materials
+GMDCLTD.NS,Gujarat Mineral Development Corporation Ltd.,Materials
+HBLENGINE.NS,HBL Engineering Ltd.,Industrials
+HCLTECH.NS,HCL Technologies Ltd.,Information Technology
+HDBFS.NS,HDB Financial Services Ltd.,Financials
+HDFCAMC.NS,HDFC Asset Management Company Ltd.,Financials
+HDFCBANK.NS,HDFC Bank Ltd.,Financials
+HDFCLIFE.NS,HDFC Life Insurance Company Ltd.,Financials
+HFCL.NS,HFCL Ltd.,Communication Services
+HAVELLS.NS,Havells India Ltd.,Consumer Discretionary
+HEROMOTOCO.NS,Hero MotoCorp Ltd.,Consumer Discretionary
+HEXT.NS,Hexaware Technologies Ltd.,Information Technology
+HSCL.NS,Himadri Speciality Chemical Ltd.,Materials
+HINDALCO.NS,Hindalco Industries Ltd.,Materials
+HAL.NS,Hindustan Aeronautics Ltd.,Industrials
+HINDCOPPER.NS,Hindustan Copper Ltd.,Materials
+HINDPETRO.NS,Hindustan Petroleum Corporation Ltd.,Energy
+HINDUNILVR.NS,Hindustan Unilever Ltd.,Consumer Staples
+HINDZINC.NS,Hindustan Zinc Ltd.,Materials
+POWERINDIA.NS,Hitachi Energy India Ltd.,Industrials
+HOMEFIRST.NS,Home First Finance Company India Ltd.,Financials
+HONASA.NS,Honasa Consumer Ltd.,Consumer Staples
+HONAUT.NS,Honeywell Automation India Ltd.,Industrials
+HUDCO.NS,Housing & Urban Development Corporation Ltd.,Financials
+HYUNDAI.NS,Hyundai Motor India Ltd.,Consumer Discretionary
+ICICIBANK.NS,ICICI Bank Ltd.,Financials
+ICICILIFE.NS,ICICI Life Insurance Ltd.,Financials
+ICICIGI.NS,ICICI Lombard General Insurance Company Ltd.,Financials
+ICICIAMC.NS,ICICI Prudential Asset Management Company Ltd.,Financials
+IDBI.NS,IDBI Bank Ltd.,Financials
+IDFCFIRSTB.NS,IDFC First Bank Ltd.,Financials
+IFCI.NS,IFCI Ltd.,Financials
+IIFL.NS,IIFL Finance Ltd.,Financials
+INOXINDIA.NS,INOX India Ltd.,Industrials
+IRB.NS,IRB Infrastructure Developers Ltd.,Industrials
+IRCON.NS,IRCON International Ltd.,Industrials
+ITCHOTELS.NS,ITC Hotels Ltd.,Consumer Discretionary
+ITC.NS,ITC Ltd.,Consumer Staples
+ITI.NS,ITI Ltd.,Communication Services
+INDIACEM.NS,India Cements Ltd.,Materials
+INDIAMART.NS,Indiamart Intermesh Ltd.,Consumer Discretionary
+INDIANB.NS,Indian Bank,Financials
+IEX.NS,Indian Energy Exchange Ltd.,Financials
+INDHOTEL.NS,Indian Hotels Co. Ltd.,Consumer Discretionary
+IOC.NS,Indian Oil Corporation Ltd.,Energy
+IOB.NS,Indian Overseas Bank,Financials
+IRCTC.NS,Indian Railway Catering And Tourism Corporation Ltd.,Consumer Discretionary
+IRFC.NS,Indian Railway Finance Corporation Ltd.,Financials
+IREDA.NS,Indian Renewable Energy Development Agency Ltd.,Financials
+IGL.NS,Indraprastha Gas Ltd.,Energy
+INDUSTOWER.NS,Indus Towers Ltd.,Communication Services
+INDUSINDBK.NS,IndusInd Bank Ltd.,Financials
+NAUKRI.NS,Info Edge (India) Ltd.,Consumer Discretionary
+INFY.NS,Infosys Ltd.,Information Technology
+INOXWIND.NS,Inox Wind Ltd.,Industrials
+INTELLECT.NS,Intellect Design Arena Ltd.,Information Technology
+INDIGO.NS,InterGlobe Aviation Ltd.,Industrials
+IGIL.NS,International Gemological Institute Ltd.,Industrials
+IKS.NS,Inventurus Knowledge Solutions Ltd.,Information Technology
+IPCALAB.NS,Ipca Laboratories Ltd.,Health Care
+JKCEMENT.NS,J.K. Cement Ltd.,Materials
+JBMA.NS,JBM Auto Ltd.,Consumer Discretionary
+JKTYRE.NS,JK Tyre & Industries Ltd.,Consumer Discretionary
+JMFINANCIL.NS,JM Financial Ltd.,Financials
+JSWCEMENT.NS,JSW Cement Ltd.,Materials
+JSWENERGY.NS,JSW Energy Ltd.,Utilities
+JSWINFRA.NS,JSW Infrastructure Ltd.,Industrials
+JSWSTEEL.NS,JSW Steel Ltd.,Materials
+JAINREC.NS,Jain Resource Recycling Ltd.,Materials
+JPPOWER.NS,Jaiprakash Power Ventures Ltd.,Utilities
+J&KBANK.NS,Jammu & Kashmir Bank Ltd.,Financials
+JINDALSAW.NS,Jindal Saw Ltd.,Industrials
+JSL.NS,Jindal Stainless Ltd.,Materials
+JINDALSTEL.NS,Jindal Steel Ltd.,Materials
+JIOFIN.NS,Jio Financial Services Ltd.,Financials
+JUBLFOOD.NS,Jubilant Foodworks Ltd.,Consumer Discretionary
+JUBLINGREA.NS,Jubilant Ingrevia Ltd.,Materials
+JWL.NS,Jupiter Wagons Ltd.,Industrials
+JYOTICNC.NS,Jyoti CNC Automation Ltd.,Industrials
+KPRMILL.NS,K.P.R. Mill Ltd.,Consumer Discretionary
+KEI.NS,KEI Industries Ltd.,Industrials
+KPITTECH.NS,KPIT Technologies Ltd.,Information Technology
+KSB.NS,KSB Ltd.,Industrials
+KAJARIACER.NS,Kajaria Ceramics Ltd.,Consumer Discretionary
+KPIL.NS,Kalpataru Projects International Ltd.,Industrials
+KALYANKJIL.NS,Kalyan Jewellers India Ltd.,Consumer Discretionary
+KARURVYSYA.NS,Karur Vysya Bank Ltd.,Financials
+KAYNES.NS,Kaynes Technology India Ltd.,Industrials
+KEC.NS,Kec International Ltd.,Industrials
+KFINTECH.NS,Kfin Technologies Ltd.,Financials
+KIRLOSBROS.NS,Kirloskar Brothers Ltd.,Industrials
+KIRLOSENG.NS,Kirloskar Oil Eng Ltd.,Industrials
+KOTAKBANK.NS,Kotak Mahindra Bank Ltd.,Financials
+KIMS.NS,Krishna Institute of Medical Sciences Ltd.,Health Care
+LTF.NS,L&T Finance Ltd.,Financials
+LTTS.NS,L&T Technology Services Ltd.,Information Technology
+LGEINDIA.NS,LG Electronics India Ltd.,Consumer Discretionary
+LICHSGFIN.NS,LIC Housing Finance Ltd.,Financials
+LTFOODS.NS,LT Foods Ltd.,Consumer Staples
+LTM.NS,LTM Ltd.,Information Technology
+LT.NS,Larsen & Toubro Ltd.,Industrials
+LAURUSLABS.NS,Laurus Labs Ltd.,Health Care
+LEMONTREE.NS,Lemon Tree Hotels Ltd.,Consumer Discretionary
+LENSKART.NS,Lenskart Solutions Ltd.,Consumer Discretionary
 LICI.NS,Life Insurance Corporation of India,Financials
-JIOFIN.NS,Jio Financial Services,Financials
-HDFCAMC.NS,HDFC Asset Management,Financials
-IDFCFIRSTB.NS,IDFC First Bank,Financials
-FEDERALBNK.NS,Federal Bank,Financials
-AUBANK.NS,AU Small Finance Bank,Financials
-TCS.NS,Tata Consultancy Services,Information Technology
-INFY.NS,Infosys,Information Technology
-HCLTECH.NS,HCL Technologies,Information Technology
-WIPRO.NS,Wipro,Information Technology
-TECHM.NS,Tech Mahindra,Information Technology
-LTM.NS,LTIMindtree,Information Technology
-PERSISTENT.NS,Persistent Systems,Information Technology
-COFORGE.NS,Coforge,Information Technology
-MPHASIS.NS,Mphasis,Information Technology
-OFSS.NS,Oracle Financial Services Software,Information Technology
-KPITTECH.NS,KPIT Technologies,Information Technology
-TATAELXSI.NS,Tata Elxsi,Information Technology
-HINDUNILVR.NS,Hindustan Unilever,Consumer Staples
-ITC.NS,ITC,Consumer Staples
-NESTLEIND.NS,Nestle India,Consumer Staples
-BRITANNIA.NS,Britannia Industries,Consumer Staples
-TATACONSUM.NS,Tata Consumer Products,Consumer Staples
-DABUR.NS,Dabur India,Consumer Staples
-MARICO.NS,Marico,Consumer Staples
-GODREJCP.NS,Godrej Consumer Products,Consumer Staples
-COLPAL.NS,Colgate-Palmolive India,Consumer Staples
-VBL.NS,Varun Beverages,Consumer Staples
-UNITDSPR.NS,United Spirits,Consumer Staples
-DMART.NS,Avenue Supermarts,Consumer Staples
-SUNPHARMA.NS,Sun Pharmaceutical,Health Care
-DRREDDY.NS,Dr. Reddy's Laboratories,Health Care
-CIPLA.NS,Cipla,Health Care
-DIVISLAB.NS,Divi's Laboratories,Health Care
-APOLLOHOSP.NS,Apollo Hospitals,Health Care
-LUPIN.NS,Lupin,Health Care
-ZYDUSLIFE.NS,Zydus Lifesciences,Health Care
-TORNTPHARM.NS,Torrent Pharmaceuticals,Health Care
-AUROPHARMA.NS,Aurobindo Pharma,Health Care
-MAXHEALTH.NS,Max Healthcare,Health Care
-MANKIND.NS,Mankind Pharma,Health Care
-ALKEM.NS,Alkem Laboratories,Health Care
-MARUTI.NS,Maruti Suzuki,Consumer Discretionary
-M&M.NS,Mahindra & Mahindra,Consumer Discretionary
-BAJAJ-AUTO.NS,Bajaj Auto,Consumer Discretionary
-EICHERMOT.NS,Eicher Motors,Consumer Discretionary
-HEROMOTOCO.NS,Hero MotoCorp,Consumer Discretionary
-TVSMOTOR.NS,TVS Motor,Consumer Discretionary
-TITAN.NS,Titan Company,Consumer Discretionary
-TRENT.NS,Trent,Consumer Discretionary
-HAVELLS.NS,Havells India,Consumer Discretionary
-VOLTAS.NS,Voltas,Consumer Discretionary
-ETERNAL.NS,Eternal (Zomato),Consumer Discretionary
-INDHOTEL.NS,Indian Hotels,Consumer Discretionary
-BOSCHLTD.NS,Bosch,Consumer Discretionary
-MOTHERSON.NS,Samvardhana Motherson,Consumer Discretionary
-DIXON.NS,Dixon Technologies,Consumer Discretionary
-PAGEIND.NS,Page Industries,Consumer Discretionary
-LT.NS,Larsen & Toubro,Industrials
-HAL.NS,Hindustan Aeronautics,Industrials
-BEL.NS,Bharat Electronics,Industrials
-SIEMENS.NS,Siemens,Industrials
-ABB.NS,ABB India,Industrials
-ADANIPORTS.NS,Adani Ports and SEZ,Industrials
-ADANIENT.NS,Adani Enterprises,Industrials
-CUMMINSIND.NS,Cummins India,Industrials
-BHEL.NS,Bharat Heavy Electricals,Industrials
-POLYCAB.NS,Polycab India,Industrials
-INDIGO.NS,InterGlobe Aviation,Industrials
-CGPOWER.NS,CG Power,Industrials
-SOLARINDS.NS,Solar Industries,Industrials
-MAZDOCK.NS,Mazagon Dock,Industrials
-IRCTC.NS,Indian Railway Catering and Tourism,Industrials
-RELIANCE.NS,Reliance Industries,Energy
-ONGC.NS,Oil and Natural Gas Corporation,Energy
-BPCL.NS,Bharat Petroleum,Energy
-IOC.NS,Indian Oil Corporation,Energy
-COALINDIA.NS,Coal India,Energy
-GAIL.NS,GAIL India,Energy
-HINDPETRO.NS,Hindustan Petroleum,Energy
-OIL.NS,Oil India,Energy
-PETRONET.NS,Petronet LNG,Energy
-NTPC.NS,NTPC,Utilities
-POWERGRID.NS,Power Grid Corporation,Utilities
-TATAPOWER.NS,Tata Power,Utilities
-ADANIPOWER.NS,Adani Power,Utilities
-ADANIGREEN.NS,Adani Green Energy,Utilities
-NHPC.NS,NHPC,Utilities
-JSWENERGY.NS,JSW Energy,Utilities
-TORNTPOWER.NS,Torrent Power,Utilities
-ADANIENSOL.NS,Adani Energy Solutions,Utilities
-ULTRACEMCO.NS,UltraTech Cement,Materials
-GRASIM.NS,Grasim Industries,Materials
-SHREECEM.NS,Shree Cement,Materials
-AMBUJACEM.NS,Ambuja Cements,Materials
-TATASTEEL.NS,Tata Steel,Materials
-JSWSTEEL.NS,JSW Steel,Materials
-HINDALCO.NS,Hindalco Industries,Materials
-VEDL.NS,Vedanta,Materials
-NMDC.NS,NMDC,Materials
-SAIL.NS,Steel Authority of India,Materials
-JINDALSTEL.NS,Jindal Steel,Materials
-PIDILITIND.NS,Pidilite Industries,Materials
-SRF.NS,SRF,Materials
-ASIANPAINT.NS,Asian Paints,Materials
-UPL.NS,UPL,Materials
-BERGEPAINT.NS,Berger Paints,Materials
-BHARTIARTL.NS,Bharti Airtel,Communication Services
-INDUSTOWER.NS,Indus Towers,Communication Services
-NAUKRI.NS,Info Edge (India),Communication Services
-TATACOMM.NS,Tata Communications,Communication Services
-SUNTV.NS,Sun TV Network,Communication Services
-DLF.NS,DLF,Real Estate
-GODREJPROP.NS,Godrej Properties,Real Estate
-OBEROIRLTY.NS,Oberoi Realty,Real Estate
-LODHA.NS,Lodha Developers,Real Estate
-PRESTIGE.NS,Prestige Estates,Real Estate
-PHOENIXLTD.NS,Phoenix Mills,Real Estate
+LINDEINDIA.NS,Linde India Ltd.,Materials
+LLOYDSME.NS,Lloyds Metals And Energy Ltd.,Materials
+LODHA.NS,Lodha Developers Ltd.,Real Estate
+LUPIN.NS,Lupin Ltd.,Health Care
+MMTC.NS,MMTC Ltd.,Industrials
+MRF.NS,MRF Ltd.,Consumer Discretionary
+MTARTECH.NS,MTAR Technologies Ltd.,Industrials
+MGL.NS,Mahanagar Gas Ltd.,Energy
+M&MFIN.NS,Mahindra & Mahindra Financial Services Ltd.,Financials
+M&M.NS,Mahindra & Mahindra Ltd.,Consumer Discretionary
+MANAPPURAM.NS,Manappuram Finance Ltd.,Financials
+MRPL.NS,Mangalore Refinery & Petrochemicals Ltd.,Energy
+MANKIND.NS,Mankind Pharma Ltd.,Health Care
+MARICO.NS,Marico Ltd.,Consumer Staples
+MARUTI.NS,Maruti Suzuki India Ltd.,Consumer Discretionary
+MFSL.NS,Max Financial Services Ltd.,Financials
+MAXHEALTH.NS,Max Healthcare Institute Ltd.,Health Care
+MAZDOCK.NS,Mazagoan Dock Shipbuilders Ltd.,Industrials
+MEESHO.NS,Meesho Ltd.,Consumer Discretionary
+MINDACORP.NS,Minda Corporation Ltd.,Consumer Discretionary
+MSUMI.NS,Motherson Sumi Wiring India Ltd.,Consumer Discretionary
+MOTILALOFS.NS,Motilal Oswal Financial Services Ltd.,Financials
+MPHASIS.NS,MphasiS Ltd.,Information Technology
+MCX.NS,Multi Commodity Exchange of India Ltd.,Financials
+MUTHOOTFIN.NS,Muthoot Finance Ltd.,Financials
+NATCOPHARM.NS,NATCO Pharma Ltd.,Health Care
+NBCC.NS,NBCC (India) Ltd.,Industrials
+NCC.NS,NCC Ltd.,Industrials
+NHPC.NS,NHPC Ltd.,Utilities
+NLCINDIA.NS,NLC India Ltd.,Utilities
+NMDC.NS,NMDC Ltd.,Materials
+NSLNISP.NS,NMDC Steel Ltd.,Materials
+NTPCGREEN.NS,NTPC Green Energy Ltd.,Utilities
+NTPC.NS,NTPC Ltd.,Utilities
+NH.NS,Narayana Hrudayalaya Ltd.,Health Care
+NATIONALUM.NS,National Aluminium Co. Ltd.,Materials
+NAVA.NS,Nava Ltd.,Utilities
+NAVINFLUOR.NS,Navin Fluorine International Ltd.,Materials
+NESTLEIND.NS,Nestle India Ltd.,Consumer Staples
+NETWEB.NS,Netweb Technologies India Ltd.,Information Technology
+NEULANDLAB.NS,Neuland Laboratories Ltd.,Health Care
+NAM-INDIA.NS,Nippon Life India Asset Management Ltd.,Financials
+NUVAMA.NS,Nuvama Wealth Management Ltd.,Financials
+NUVOCO.NS,Nuvoco Vistas Corporation Ltd.,Materials
+OBEROIRLTY.NS,Oberoi Realty Ltd.,Real Estate
+ONGC.NS,Oil & Natural Gas Corporation Ltd.,Energy
+OIL.NS,Oil India Ltd.,Energy
+OLAELEC.NS,Ola Electric Mobility Ltd.,Consumer Discretionary
+OLECTRA.NS,Olectra Greentech Ltd.,Consumer Discretionary
+PAYTM.NS,One 97 Communications Ltd.,Financials
+ONESOURCE.NS,Onesource Specialty Pharma Ltd.,Health Care
+OFSS.NS,Oracle Financial Services Software Ltd.,Information Technology
+POLICYBZR.NS,PB Fintech Ltd.,Financials
+PCBL.NS,PCBL Chemical Ltd.,Materials
+PGEL.NS,PG Electroplast Ltd.,Consumer Discretionary
+PIIND.NS,PI Industries Ltd.,Materials
+PNBHOUSING.NS,PNB Housing Finance Ltd.,Financials
+PTCIL.NS,PTC Industries Ltd.,Industrials
+PVRINOX.NS,PVR INOX Ltd.,Communication Services
+PAGEIND.NS,Page Industries Ltd.,Consumer Discretionary
+PARADEEP.NS,Paradeep Phosphates Ltd.,Materials
+PATANJALI.NS,Patanjali Foods Ltd.,Consumer Staples
+PERSISTENT.NS,Persistent Systems Ltd.,Information Technology
+PETRONET.NS,Petronet LNG Ltd.,Energy
+PHOENIXLTD.NS,Phoenix Mills Ltd.,Real Estate
+PWL.NS,Physicswallah Ltd.,Consumer Discretionary
+PIDILITIND.NS,Pidilite Industries Ltd.,Materials
+PINELABS.NS,Pine Labs Ltd.,Financials
+PIRAMALFIN.NS,Piramal Finance Ltd.,Financials
+PPLPHARMA.NS,Piramal Pharma Ltd.,Health Care
+POLYMED.NS,Poly Medicure Ltd.,Health Care
+POLYCAB.NS,Polycab India Ltd.,Industrials
+POONAWALLA.NS,Poonawalla Fincorp Ltd.,Financials
+PFC.NS,Power Finance Corporation Ltd.,Financials
+POWERGRID.NS,Power Grid Corporation of India Ltd.,Utilities
+PREMIERENE.NS,Premier Energies Ltd.,Industrials
+PRESTIGE.NS,Prestige Estates Projects Ltd.,Real Estate
+PFOCUS.NS,Prime Focus Ltd.,Communication Services
+PRIVISCL.NS,Privi Speciality Chemicals Ltd.,Materials
+PNB.NS,Punjab National Bank,Financials
+RRKABEL.NS,R R Kabel Ltd.,Industrials
+RBLBANK.NS,RBL Bank Ltd.,Financials
+RECLTD.NS,REC Ltd.,Financials
+RHIM.NS,RHI MAGNESITA INDIA LTD.,Industrials
+RITES.NS,RITES Ltd.,Industrials
+RADICO.NS,Radico Khaitan Ltd,Consumer Staples
+RVNL.NS,Rail Vikas Nigam Ltd.,Industrials
+RAILTEL.NS,Railtel Corporation Of India Ltd.,Communication Services
+RAINBOW.NS,Rainbow Childrens Medicare Ltd.,Health Care
+RKFORGE.NS,Ramkrishna Forgings Ltd.,Consumer Discretionary
+REDINGTON.NS,Redington Ltd.,Industrials
+RELIANCE.NS,Reliance Industries Ltd.,Energy
+RPOWER.NS,Reliance Power Ltd.,Utilities
+RUBICON.NS,Rubicon Research Ltd.,Health Care
+SBICARD.NS,SBI Cards and Payment Services Ltd.,Financials
+SBILIFE.NS,SBI Life Insurance Company Ltd.,Financials
+SJVN.NS,SJVN Ltd.,Utilities
+SHRIPISTON.NS,SPR Auto Technologies Ltd.,Consumer Discretionary
+SRF.NS,SRF Ltd.,Materials
+SAGILITY.NS,Sagility Ltd.,Information Technology
+SAILIFE.NS,Sai Life Sciences Ltd.,Health Care
+SAMMAANCAP.NS,Sammaan Capital Ltd.,Financials
+MOTHERSON.NS,Samvardhana Motherson International Ltd.,Consumer Discretionary
+SANSERA.NS,Sansera Engineering Ltd.,Consumer Discretionary
+SARDAEN.NS,Sarda Energy and Minerals Ltd.,Materials
+SCHAEFFLER.NS,Schaeffler India Ltd.,Consumer Discretionary
+SCHNEIDER.NS,Schneider Electric Infrastructure Ltd.,Industrials
+SCI.NS,Shipping Corporation of India Ltd.,Industrials
+SHREECEM.NS,Shree Cement Ltd.,Materials
+SHRIRAMFIN.NS,Shriram Finance Ltd.,Financials
+SHYAMMETL.NS,Shyam Metalics and Energy Ltd.,Industrials
+ENRIN.NS,Siemens Energy India Ltd.,Industrials
+SIEMENS.NS,Siemens Ltd.,Industrials
+SIGNATURE.NS,Signatureglobal (India) Ltd.,Real Estate
+SOBHA.NS,Sobha Ltd.,Real Estate
+SOLARINDS.NS,Solar Industries India Ltd.,Materials
+SONACOMS.NS,Sona BLW Precision Forgings Ltd.,Consumer Discretionary
+STARHEALTH.NS,Star Health and Allied Insurance Company Ltd.,Financials
+SBIN.NS,State Bank of India,Financials
+SAIL.NS,Steel Authority of India Ltd.,Materials
+STLTECH.NS,Sterlite Technologies Ltd.,Communication Services
+SUMICHEM.NS,Sumitomo Chemical India Ltd.,Materials
+SUNPHARMA.NS,Sun Pharmaceutical Industries Ltd.,Health Care
+SUNTV.NS,Sun TV Network Ltd.,Communication Services
+SUNDARMFIN.NS,Sundaram Finance Ltd.,Financials
+SUPREMEIND.NS,Supreme Industries Ltd.,Industrials
+SUZLON.NS,Suzlon Energy Ltd.,Industrials
+SWANCORP.NS,Swan Corp Ltd.,Materials
+SWIGGY.NS,Swiggy Ltd.,Consumer Discretionary
+SYNGENE.NS,Syngene International Ltd.,Health Care
+SYRMA.NS,Syrma SGS Technology Ltd.,Industrials
+TBOTEK.NS,TBO Tek Ltd.,Consumer Discretionary
+TDPOWERSYS.NS,TD Power Systems Ltd.,Industrials
+TVSMOTOR.NS,TVS Motor Company Ltd.,Consumer Discretionary
+TATACAP.NS,Tata Capital Ltd.,Financials
+TATACHEM.NS,Tata Chemicals Ltd.,Materials
+TATACOMM.NS,Tata Communications Ltd.,Communication Services
+TCS.NS,Tata Consultancy Services Ltd.,Information Technology
+TATACONSUM.NS,Tata Consumer Products Ltd.,Consumer Staples
+TATAELXSI.NS,Tata Elxsi Ltd.,Information Technology
+TATAINVEST.NS,Tata Investment Corporation Ltd.,Financials
+TMCV.NS,Tata Motors Ltd.,Industrials
+TMPV.NS,Tata Motors Passenger Vehicles Ltd.,Consumer Discretionary
+TATAPOWER.NS,Tata Power Co. Ltd.,Utilities
+TATASTEEL.NS,Tata Steel Ltd.,Materials
+TATATECH.NS,Tata Technologies Ltd.,Information Technology
+TTML.NS,Tata Teleservices (Maharashtra) Ltd.,Communication Services
+TECHM.NS,Tech Mahindra Ltd.,Information Technology
+TECHNOE.NS,Techno Electric & Engineering Company Ltd.,Industrials
+TEGA.NS,Tega Industries Ltd.,Industrials
+TEJASNET.NS,Tejas Networks Ltd.,Communication Services
+TENNIND.NS,Tenneco Clean Air India Ltd.,Consumer Discretionary
+THANGAMAYL.NS,Thangamayil Jewellery Ltd.,Consumer Discretionary
+NIACL.NS,The New India Assurance Company Ltd.,Financials
+RAMCOCEM.NS,The Ramco Cements Ltd.,Materials
+THERMAX.NS,Thermax Ltd.,Industrials
+TIMKEN.NS,Timken India Ltd.,Industrials
+TITAGARH.NS,Titagarh Rail Systems Ltd.,Industrials
+TITAN.NS,Titan Company Ltd.,Consumer Discretionary
+TORNTPHARM.NS,Torrent Pharmaceuticals Ltd.,Health Care
+TORNTPOWER.NS,Torrent Power Ltd.,Utilities
+TARIL.NS,Transformers And Rectifiers (India) Ltd.,Industrials
+TRENT.NS,Trent Ltd.,Consumer Discretionary
+TRIDENT.NS,Trident Ltd.,Consumer Discretionary
+TRITURBINE.NS,Triveni Turbine Ltd.,Industrials
+TIINDIA.NS,Tube Investments of India Ltd.,Consumer Discretionary
+UCOBANK.NS,UCO Bank,Financials
+UNOMINDA.NS,UNO Minda Ltd.,Consumer Discretionary
+UPL.NS,UPL Ltd.,Materials
+UTIAMC.NS,UTI Asset Management Company Ltd.,Financials
+ULTRACEMCO.NS,UltraTech Cement Ltd.,Materials
+UNIONBANK.NS,Union Bank of India,Financials
+UBL.NS,United Breweries Ltd.,Consumer Staples
+UNITDSPR.NS,United Spirits Ltd.,Consumer Staples
+URBANCO.NS,Urban Company Ltd.,Consumer Discretionary
+USHAMART.NS,Usha Martin Ltd.,Industrials
+VTL.NS,Vardhman Textiles Ltd.,Consumer Discretionary
+VBL.NS,Varun Beverages Ltd.,Consumer Staples
+VAML.NS,Vedanta Aluminium Metal Ltd.,Materials
+VISL.NS,Vedanta Iron and Steel Ltd.,Materials
+VEDL.NS,Vedanta Ltd.,Materials
+VOGL.NS,Vedanta Oil and Gas Ltd.,Energy
+VEDPOWER.NS,Vedanta Power Ltd.,Utilities
+VIJAYA.NS,Vijaya Diagnostic Centre Ltd.,Health Care
+VMM.NS,Vishal Mega Mart Ltd.,Consumer Discretionary
+IDEA.NS,Vodafone Idea Ltd.,Communication Services
+VOLTAS.NS,Voltas Ltd.,Consumer Discretionary
+WAAREEENER.NS,Waaree Energies Ltd.,Industrials
+WELCORP.NS,Welspun Corp Ltd.,Industrials
+WELSPUNLIV.NS,Welspun Living Ltd.,Consumer Discretionary
+WHIRLPOOL.NS,Whirlpool of India Ltd.,Consumer Discretionary
+WIPRO.NS,Wipro Ltd.,Information Technology
+WOCKPHARMA.NS,Wockhardt Ltd.,Health Care
+YESBANK.NS,Yes Bank Ltd.,Financials
+ZFCVINDIA.NS,ZF Commercial Vehicle Control Systems India Ltd.,Consumer Discretionary
+ZEEL.NS,Zee Entertainment Enterprises Ltd.,Communication Services
+ZENTEC.NS,Zen Technologies Ltd.,Industrials
+ZENSARTECH.NS,Zensar Technolgies Ltd.,Information Technology
+ZYDUSLIFE.NS,Zydus Lifesciences Ltd.,Health Care
+ZYDUSWELL.NS,Zydus Wellness Ltd.,Consumer Staples
+ECLERX.NS,eClerx Services Ltd.,Industrials
