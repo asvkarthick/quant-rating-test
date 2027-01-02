@@ -225,6 +225,9 @@ RECOMMEND = {
         "max_open": 20,
         "max_per_sector": 4,
         "cooldown_days": 10,              # no re-buy within N days of a sell
+        # NEW v2.10: BUY days. None = a BUY every night (today). [4] = Fridays only (Mon=0 ... Fri=4).
+        # A missed BUY day (holiday) is caught up on the next session. SELLs are still checked nightly.
+        "weekdays": None,
     },
     "sell": {
         "ratings": ["Sell", "Strong Sell"],
@@ -234,6 +237,12 @@ RECOMMEND = {
         "review_regimes": ["Extreme"],
         "vol_stop_k": None,               # e.g. 2.5: sell if price < high since entry by 2.5 sigma
         "max_per_day": 1,                 # NEW v2.7: one SELL per night; extra sells wait (worst first)
+        # NEW v2.9.2: swap. When the list is full and the best waiting stock scores at least
+        # `swap_margin` more than the weakest holding (held >= swap_min_days), SELL the weakest and
+        # BUY the waiting stock the same night. Still one BUY and at most max_per_day SELLs a night.
+        "swap_margin": None,              # e.g. 0.75; None = off (the v2.7-v2.9.1 behaviour)
+        "swap_min_days": 28,              # calendar days a holding is kept before it can be swapped out
+        "swap_candidates": 5,             # look at the N best waiting stocks
     },
     # NEW v2.7: the BUY of the day. Tier by tier, the best NEW stock with room in the list is bought;
     # if none, the best stock ALREADY in the list that passes the same tier is bought again (repeat).
@@ -288,6 +297,7 @@ BACKTEST = {
     "lookback_years": 2.2,       # price history before the start (12-month momentum, 2-year vol percentile)
     "cost_bps": 10,              # trading cost per buy and per sell, in basis points
     "top_n": 20,                 # "top 20 by score" basket
+    "top_costs": True,           # NEW v2.9.2: charge cost_bps on the top-N basket's weekly turnover
     "horizons": [21, 63, 126, 252],
     "sec_user_agent": "",        # or set the SEC_USER_AGENT environment variable ("Name email")
     "lag_q": {"us": 45, "in": 60},   # yfinance statements: days after quarter end assumed public

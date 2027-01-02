@@ -43,7 +43,8 @@ def safe_name(ticker):
 def download_frames(tickers, period, interval, chunk=100, actions=False):
     """yf.download in batches -> {ticker: DataFrame(Open, High, Low, Close, Volume[, Dividends])}.
     Prices are NOT dividend-adjusted (auto_adjust=False) so the chart shows real quotes."""
-    import yfinance as yf
+    from .data import yf_module          # CHANGED v2.9.1: writable cache
+    yf = yf_module()
     out = {}
     for i in range(0, len(tickers), chunk):
         part = tickers[i:i + chunk]

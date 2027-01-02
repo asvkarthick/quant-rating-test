@@ -10,7 +10,7 @@ from . import config as C
 
 E = html.escape
 RATINGS = ["Strong Buy", "Buy", "Hold", "Sell", "Strong Sell"]
-COL = {"signals": "#1f5fa8", "top": "#6b4fb3", "Strong Buy": "#0b8a5a", "Buy": "#59b37c", "Hold": "#c9a227",
+COL = {"signals": "#1f5fa8", "signals_slots": "#7fa7d6", "top": "#6b4fb3", "Strong Buy": "#0b8a5a", "Buy": "#59b37c", "Hold": "#c9a227",
        "Sell": "#e07b53", "Strong Sell": "#c0392b", "all": "#7b8794", "index": "#14202b"}
 LAB = {"signals": "Signal portfolio", "top": f"Top {C.BACKTEST['top_n']} by score", "all": "All rated (equal weight)", "index": "Index"}
 
@@ -125,6 +125,7 @@ def grouped_bars(groups, series, W=900, H=260):
 
 def write_report(out_dir, s, eq, trades, ev, fwd, cov):
     st = s["stats"]
+    LAB["top"] = f"Top {s.get('top_n', C.BACKTEST['top_n'])} by score"     # NEW v2.9.2: --top-n
     keys = ["signals", "top", "Strong Buy", "Strong Sell", "all", "index"]
     keys = [k for k in keys if k in eq.columns]
     chart_eq = line_chart(eq, keys, title="growth of 1", dash=("all",))
@@ -133,7 +134,7 @@ def write_report(out_dir, s, eq, trades, ev, fwd, cov):
     COL["open positions"] = "#1f5fa8"
     pos = eq[["n_positions"]].rename(columns={"n_positions": "open positions"})
     chart_pos = line_chart(pos.astype(float).replace(0, np.nan), ["open positions"], H=150, log=False, fmt=lambda v: f"{v:.0f}", title="open signals")
-    names = [("signals", "Signal portfolio"), ("top", LAB["top"])] + [(r, r) for r in RATINGS] + [("all", LAB["all"]), ("index", s["benchmark_name"])]
+    names = [("signals", "Signal portfolio"), ("signals_slots", "Signal portfolio, 1/N per slot (cash in empty slots)"), ("top", LAB["top"])] + [(r, r) for r in RATINGS] + [("all", LAB["all"]), ("index", s["benchmark_name"])]
     rows = ""
     for k, lab in names:
         x = st.get(k) or {}

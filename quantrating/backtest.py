@@ -43,13 +43,17 @@ BT_ROOT = os.path.join(C.ROOT, "backtest")
 # ---------------------------------------------------------------------------
 def load_prices_bt(tickers, start, end, cache_dir, max_age_days=1, chunk=80):
     """{'adj', 'close', 'splits'}: DataFrames (dates x tickers) from yf.download (cached)."""
-    import yfinance as yf
+    from .data import yf_module          # CHANGED v2.9.1: writable cache
+    yf = yf_module()
     os.makedirs(cache_dir, exist_ok=True)
     import zlib
     key = f"prices_{len(tickers)}_{zlib.crc32(','.join(sorted(tickers)).encode()) % 10**8}_{start}_{end}.pkl"
     p = os.path.join(cache_dir, key)
     if os.path.exists(p) and time.time() - os.path.getmtime(p) < max_age_days * 86400:
-        return pd.read_pickle(p)
+        cached = pd.read_pickle(p)
+        if cached["adj"].shape[1] >= 0.9 * len(tickers):     # CHANGED v2.9.1: ignore a broken cache file
+            return cached
+        log("  prices: cached download is incomplete - downloading again")
     adj, close, spl = {}, {}, {}
     for i in range(0, len(tickers), chunk):
         part = tickers[i:i + chunk]
@@ -76,9 +80,21 @@ def load_prices_bt(tickers, start, end, cache_dir, max_age_days=1, chunk=80):
         log(f"  prices {min(i + chunk, len(tickers))}/{len(tickers)}")
     out = {k: pd.DataFrame(v).sort_index() for k, v in (("adj", adj), ("close", close), ("splits", spl))}
     for k in out:
-        out[k].index = pd.to_datetime(out[k].index).tz_localize(None)
-    pd.to_pickle(out, p)
+        if len(out[k]):
+            out[k].index = pd.to_datetime(out[k].index).tz_localize(None)
+    got = len(adj) / max(1, len(tickers))
+    if got >= 0.9:                                  # CHANGED v2.9.1: never cache a broken download
+        pd.to_pickle(out, p)
+    else:
+        log(f"  prices: only {len(adj)}/{len(tickers)} tickers downloaded - not cached")
     return out
+
+
+YAHOO_HELP = ("Yahoo downloads failed for almost every ticker. If the errors say 'unable to open database "
+              "file', yfinance cannot write its SQLite cache (default ~/.cache/py-yfinance: read-only, full or "
+              "on a network drive). v2.9.1 uses .cache/yfinance or the temp folder automatically; you can also "
+              "set QR_YF_CACHE=/a/local/writable/folder (or XDG_CACHE_HOME) and run again. Otherwise Yahoo may "
+              "be rate-limiting you: wait 15-30 minutes.")
 
 
 def raw_close(close, splits):
@@ -90,27 +106,44 @@ def raw_close(close, splits):
 
 
 def load_surprises(tickers, market, cache_dir, max_age_days=7, limit=28, workers=3):
-    """{ticker: [{date, est, act, surprise_pct}]} from Yahoo's earnings calendar (cached)."""
+    """{ticker: [{date, est, act, surprise_pct}]} from Yahoo's earnings calendar (cached).
+    CHANGED v2.9.1: failures are not cached, are summarised instead of logged one by one, and
+    the step stops early (the backtest then runs without surprise metrics) when the first 25
+    requests all fail."""
     import gzip
-    import yfinance as yf
+    import threading
     from concurrent.futures import ThreadPoolExecutor
+    from .data import yf_module
     from .earnings import rows_from_earnings_dates
+    yf = yf_module()
     d = os.path.join(cache_dir, "surprises")
     os.makedirs(d, exist_ok=True)
+    lock = threading.Lock()
+    st = {"ok": 0, "fail": 0, "errors": {}, "stop": False}
 
     def one(t):
         p = os.path.join(d, f"{t}.json.gz")
         if os.path.exists(p) and time.time() - os.path.getmtime(p) < max_age_days * 86400:
             with gzip.open(p, "rt") as f:
                 return t, json.load(f)
-        rows = []
+        if st["stop"]:
+            return t, None
         try:
             df = yf.Ticker(t).get_earnings_dates(limit=limit)
+            rows = []
             if df is not None and len(df):
                 rows = [{"date": r["date"], "est": r.get("est"), "act": r.get("act"), "s": r.get("surprise_pct")}
                         for r in rows_from_earnings_dates(df, market)]
         except Exception as e:  # noqa: BLE001
-            log(f"  {t}: earnings dates failed ({e})")
+            with lock:
+                st["fail"] += 1
+                msg = str(e)[:80]
+                st["errors"][msg] = st["errors"].get(msg, 0) + 1
+                if st["ok"] == 0 and st["fail"] >= 25:
+                    st["stop"] = True
+            return t, None
+        with lock:
+            st["ok"] += 1
         with gzip.open(p, "wt") as f:
             json.dump(rows, f)
         time.sleep(0.3)
@@ -119,7 +152,13 @@ def load_surprises(tickers, market, cache_dir, max_age_days=7, limit=28, workers
     out = {}
     with ThreadPoolExecutor(workers) as ex:
         for t, rows in ex.map(one, tickers):
-            out[t] = rows
+            if rows is not None:
+                out[t] = rows
+    if st["fail"]:
+        top = sorted(st["errors"].items(), key=lambda x: -x[1])[:2]
+        log(f"  EPS surprise history: {st['fail']} requests failed ("
+            + "; ".join(f"{n}x {m}" for m, n in top) + ")"
+            + (" - stopped early; the backtest runs without surprise metrics" if st["stop"] else ""))
     log(f"  EPS surprise history: {sum(1 for v in out.values() if v)}/{len(tickers)} tickers")
     return out
 
@@ -372,9 +411,12 @@ def yearly(r):
     return {str(y): float((1 + g).prod() - 1) for y, g in r.groupby(r.index.year)}
 
 
-def signal_portfolio(led, A, start, end, cost_bps):
+def signal_portfolio(led, A, start, end, cost_bps, slots=None):
     """Equal-weight daily portfolio of the open BUY signals: entry at the close of the BUY day,
-    exit at the close of the SELL day, cost_bps per buy and per sell. Cash (0%) when empty."""
+    exit at the close of the SELL day, cost_bps per buy and per sell. Cash (0%) when empty.
+
+    NEW v2.10: slots=N gives each position 1/N of the capital, with the unused slots in cash (0%),
+    as a real account would be while the list fills or after a SELL."""
     days = A.index[(A.index > pd.Timestamp(start)) & (A.index <= pd.Timestamp(end))]
     R = A.pct_change().reindex(days)
     cost = cost_bps / 1e4
@@ -395,15 +437,24 @@ def signal_portfolio(led, A, start, end, cost_bps):
             rr.iloc[-1] -= cost                               # the sell
         num[rr.index] += rr.values
         cnt[rr.index] += 1
-    port = (num / cnt.replace(0, np.nan)).fillna(0.0)
+    if slots:
+        port = num / np.maximum(cnt, float(slots))
+    else:
+        port = (num / cnt.replace(0, np.nan)).fillna(0.0)
     return port, cnt
 
 
-def basket_returns(frames, A, dates, end, select):
-    """Equal-weight basket chosen on each rebalance date by select(frame) and held to the next."""
+def basket_returns(frames, A, dates, end, select, cost_bps=0.0, turnover_out=None):
+    """Equal-weight basket chosen on each rebalance date by select(frame) and held to the next.
+
+    NEW v2.9.2: cost_bps > 0 charges the cost on the names that change at each rebalance
+    (a replaced name = one sell + one buy; the first basket = buys only). turnover_out, if a list,
+    receives the share of the basket replaced at every rebalance after the first."""
     days = A.index[(A.index > dates[0]) & (A.index <= pd.Timestamp(end))]
     R = A.pct_change()
     out = pd.Series(np.nan, index=days)
+    cost = float(cost_bps or 0) / 1e4
+    prev = None
     for d0, d1 in zip(dates, list(dates[1:]) + [pd.Timestamp(end) + pd.Timedelta(days=1)]):
         names = select(frames[d0])
         win = days[(days > d0) & (days <= d1)]
@@ -411,6 +462,16 @@ def basket_returns(frames, A, dates, end, select):
             continue
         names = [t for t in names if t in R.columns]
         out[win] = R.loc[win, names].mean(axis=1).fillna(0.0).values if names else 0.0
+        if names:
+            if prev is None:
+                turn, c = 1.0, cost
+            else:
+                turn = len(set(names) - prev) / len(names)
+                c = 2 * cost * turn
+                if turnover_out is not None:
+                    turnover_out.append(turn)
+            out[win[0]] -= c
+            prev = set(names)
     return out
 
 
@@ -438,8 +499,9 @@ def forward_rows(frames, A, B, dates, h):
 def run_backtest(market="us", years=None, start=None, end=None, freq=None, offline=False, limit=None,
                  cost_bps=None, surprises=None, use_sec=True, out_dir=None, cache_dir=None,
                  max_age_days=None, rules=None, save_history=True, progress=True, synthetic_premium=0.10,
-                 rule_overrides=None):
+                 rule_overrides=None, top_n=None, weights=None):
     B_ = C.BACKTEST
+    top_n = int(top_n or B_["top_n"])                         # NEW v2.9.2
     years = years or B_["years"]
     freq = freq or B_["freq"]
     cost_bps = B_["cost_bps"] if cost_bps is None else cost_bps
@@ -483,6 +545,15 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
     else:
         px = load_prices_bt(tickers + [bench], str(fetch_start), str((end + pd.Timedelta(days=1)).date()),
                             cache_dir, max_age_days=1)
+        n_px = px["adj"].shape[1]
+        if n_px < 0.5 * len(tickers):                       # NEW v2.9.1: stop before the slow steps
+            raise RuntimeError(f"prices for only {n_px}/{len(tickers) + 1} tickers. " + YAHOO_HELP)
+        if bench not in px["adj"].columns:                  # NEW v2.9.1: one retry for the index alone
+            log(f"  {bench}: retrying the benchmark download")
+            b = load_prices_bt([bench], str(fetch_start), str((end + pd.Timedelta(days=1)).date()), cache_dir, max_age_days=1)
+            for k in px:
+                if bench in b[k].columns:
+                    px[k][bench] = b[k][bench].reindex(px[k].index)
         since = (pd.Timestamp(fetch_start) - pd.DateOffset(years=4)).date()
         facts, src = {}, {}
         if use_sec and market == "us":
@@ -496,7 +567,7 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
             notes.append(f"{len(yf_f)} stocks use yfinance statements (about 4 years, {B_['lag_q'][market]}-day reporting lag assumed)")
         surprises_d = load_surprises(tickers, market, cache_dir, max_age_days) if surprises else {}
     if bench not in px["adj"].columns:
-        raise RuntimeError(f"benchmark {bench} has no prices")
+        raise RuntimeError(f"benchmark {bench} has no prices. " + YAHOO_HELP)
     log(f"[backtest:{market}] point-in-time timelines for {len(facts)} stocks")
     tl = {t: P.timeline(f, since=(pd.Timestamp(fetch_start) - pd.DateOffset(years=1)).date()) for t, f in facts.items()}
 
@@ -512,6 +583,8 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
         notes.append("universe = today's index members for the whole period (survivorship bias: "
                      "companies that left the index or were acquired are missing)")
 
+    if weights:                                               # NEW v2.9.2: --weights
+        notes.append("factor weights changed for this run: " + ", ".join(f"{k} {v:.2f}" for k, v in weights.items()))
     rules = apply_rule_overrides(rules or RC.cfg(), rule_overrides)
     if rule_overrides:
         notes.append("signal rules changed for this run: " + ", ".join(rule_overrides))
@@ -528,7 +601,7 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
         ds = d.strftime("%Y-%m-%d")
         mt = metric_table(k, d, pm, fm, sm, dte, info, A.reindex(dates), members_on(mem, d))
         mt["price"] = A.loc[d].reindex(mt.index).values               # adjusted close: total-return basis
-        res, _ = score_universe(mt, require_analysts=False, factors=C.BT_FACTORS)
+        res, _ = score_universe(mt, weights=weights, require_analysts=False, factors=C.BT_FACTORS)
         res = apply_hysteresis(res, prev)
         res["days_to_earnings"] = mt["days_to_earnings"]
         streak = {t: streak.get(t, 0) + 1 for t, r in res["quant_rating"].items() if r in rules["sell"]["ratings"]}
@@ -549,8 +622,12 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
     days = A.index[(A.index > dates[0]) & (A.index <= end)]
     port, npos = signal_portfolio(led, A, dates[0], end, cost_bps)
     curves = {"signals": port}
+    slots = int(rules["buy"]["max_open"])                    # NEW v2.10: slot-weighted account, cash in empty slots
+    curves["signals_slots"], _ = signal_portfolio(led, A, dates[0], end, cost_bps, slots=slots)
+    top_turn = []                                             # CHANGED v2.9.2: costs on turnover, --top-n
     curves["top"] = basket_returns(frames, A, dates, end,
-                                   lambda f: list(f["quant_score"].dropna().sort_values(ascending=False).index[:B_["top_n"]]))
+                                   lambda f: list(f["quant_score"].dropna().sort_values(ascending=False).index[:top_n]),
+                                   cost_bps=cost_bps if B_.get("top_costs", True) else 0.0, turnover_out=top_turn)
     for r in RATINGS:
         curves[r] = basket_returns(frames, A, dates, end, lambda f, r=r: list(f.index[f["quant_rating"] == r]))
     curves["all"] = basket_returns(frames, A, dates, end, lambda f: list(f.index[f["quant_score"].notna()]))
@@ -559,6 +636,8 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
     eqdf["n_positions"] = npos.reindex(days).fillna(0).astype(int)
     stats = {k: series_stats(v.reindex(days), curves["index"]) for k, v in curves.items() if k != "index"}
     stats["index"] = series_stats(curves["index"])
+    stats["top"]["turnover"] = float(np.mean(top_turn)) if top_turn else float("nan")   # NEW v2.9.2
+    stats["top"]["n"] = top_n
     years_tab = {k: yearly(v.reindex(days)) for k, v in curves.items()}
 
     fwd = []
@@ -582,11 +661,20 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
                  "n_repeat_buys": int(((ev["action"] == "BUY") & (ev["pick"] == "repeat")).sum()),
                  "n_sell_events": int((ev["action"] == "SELL").sum()),
                  "avg_positions": float(eqdf["n_positions"].mean())})
+    full = eqdf.index[eqdf["n_positions"] >= slots]               # NEW v2.10: cadence statistics
+    yrs = max(len(days) / C.TD, 1e-9)
+    summ.update({"slots": slots,
+                 "days_to_full": int((full[0] - pd.Timestamp(dates[0])).days) if len(full) else None,
+                 "cash_share": float((1 - eqdf["n_positions"].clip(upper=slots) / slots).mean()),
+                 "n_new_buys": int(((ev["action"] == "BUY") & (ev["pick"] != "repeat")).sum()),
+                 "trades_per_year": float((((ev["action"] == "BUY") & (ev["pick"] != "repeat")).sum()
+                                           + (ev["action"] == "SELL").sum()) / yrs),
+                 "buy_weekdays": rules["buy"].get("weekdays")})
     covdf = pd.DataFrame(cov)
     src_counts = pd.Series(src).value_counts().to_dict()
     summary = {"version": __version__, "market": market, "start": str(dates[0].date()), "end": str(end.date()),
                "freq": freq, "n_dates": len(dates), "n_stocks": len(tickers), "benchmark": bench,
-               "benchmark_name": mk.get("benchmark_name", bench), "cost_bps": cost_bps, "offline": bool(offline),
+               "benchmark_name": mk.get("benchmark_name", bench), "cost_bps": cost_bps, "top_n": top_n, "weights": weights or C.WEIGHTS, "offline": bool(offline),
                "fundamentals": src_counts, "fallback_shares_share": float(used_fb.values.mean()) if used_fb.size else 0.0,
                "coverage_mean": {f: float((covdf[f] / covdf["n"].clip(lower=1)).mean()) for f in C.FACTOR_NAMES},
                "rated_mean": float((covdf["rated"] / covdf["n"].clip(lower=1)).mean()),
@@ -617,6 +705,24 @@ def _json(o):
     return str(o)
 
 
+def parse_weights(text):
+    """NEW v2.9.2: 'momentum=0.35,revisions=0.25' -> full weight dict (others keep their default),
+    scaled to sum to 1."""
+    if not text:
+        return None
+    w = dict(C.WEIGHTS)
+    for part in str(text).split(","):
+        k, _, v = part.partition("=")
+        k = k.strip()
+        if k not in w:
+            raise KeyError(f"unknown factor {k!r} (one of {', '.join(w)})")
+        w[k] = float(v)
+    tot = sum(w.values())
+    if tot <= 0:
+        raise ValueError("weights must add up to more than 0")
+    return {k: v / tot for k, v in w.items()}
+
+
 def apply_rule_overrides(rules, items):
     """['buy.max_open=40', 'sell.confirm_days.Sell=1'] -> rules with those values set (deep)."""
     for it in items or []:
@@ -643,7 +749,7 @@ def format_summary(s):
     L = [f"=== Backtest · {s['market'].upper()} · {s['start']} → {s['end']} · {s['freq']} · {s['n_stocks']} stocks"
          f"{' · SYNTHETIC' if s['offline'] else ''} ==="]
     L.append(f"{'':<22}{'CAGR':>8}{'total':>9}{'vol':>8}{'Sharpe':>8}{'max DD':>9}{'vs index':>10}")
-    names = [("signals", "Signal portfolio"), ("top", f"Top {C.BACKTEST['top_n']} by score")] + \
+    names = [("signals", "Signal portfolio"), ("signals_slots", "Signals, 1/N slots"), ("top", f"Top {s.get('top_n', C.BACKTEST['top_n'])} (after costs)")] + \
             [(r, r) for r in RATINGS] + [("all", "All rated (EW)"), ("index", s["benchmark_name"])]
     for k, lab in names:
         x = st.get(k) or {}

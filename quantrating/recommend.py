@@ -247,6 +247,9 @@ def step(led, ev, today, prev, day, market, bench_close=float("nan"), rules=None
         led.at[i, "days_held"] = (pd.Timestamp(day) - pd.Timestamp(pos["opened"])).days
         _returns(led, i)
         missing = 0 if row is not None else (2 if prev is not None and t not in prev.index else 1)
+        if row is not None and str(row.get("quant_rating")) in ("Not Rated", "nan", "None"):   # FIX v2.10
+            pr = prev_r.get(t) if t in prev_r.index else None
+            missing = 2 if (prev is not None and (t not in prev.index or str(pr) in ("Not Rated", "nan", "None"))) else 1
         action, why = sell_check(led.loc[i].to_dict(), row, rules, sell_streaks.get(t, 1), missing)
         if action == "SELL":
             sells.append((_sell_rank(why, row), str(t), i, row, why))
@@ -304,11 +307,59 @@ def step(led, ev, today, prev, day, market, bench_close=float("nan"), rules=None
         return n_open < b["max_open"] and per_sector.get(sec, 0) < b["max_per_sector"]
 
     full_new = ranked(rules, held=False)
+    buy_day = is_buy_day(day, ev, b.get("weekdays"))            # NEW v2.10
+
+    # NEW v2.9.2: swap the weakest holding for a clearly better waiting stock
+    swap_pick = None
+    sw = s_rules.get("swap_margin")
+    n_sold = sum(1 for e_ in events if e_["action"] == "SELL")
+    if buy_day and sw is not None and full_new and (max_sell is None or n_sold < int(max_sell)):
+        min_days = int(s_rules.get("swap_min_days") or 0)
+        held = []
+        for t in open_t:
+            i = open_idx[t]
+            sc = _f(today.at[t, "quant_score"]) if t in today.index else float("nan")
+            if math.isnan(sc) or (pd.Timestamp(day) - pd.Timestamp(led.at[i, "opened"])).days < min_days:
+                continue
+            held.append((sc, str(t), i))
+        held.sort()
+        for c in full_new[:int(s_rules.get("swap_candidates") or 5)]:
+            sec = c[2].get("sector") or ""
+            if room(sec):
+                break                           # a free slot: the normal BUY takes it, no swap
+            cs = _f(c[2].get("quant_score"))
+            out = None
+            for sc, t, i in held:               # weakest first, whose removal makes room
+                if (n_open - 1) < b["max_open"] and (per_sector.get(sec, 0) < b["max_per_sector"]
+                                                     or (led.at[i, "sector"] or "") == sec):
+                    out = (sc, t, i)
+                    break
+            if out is None or math.isnan(cs) or cs - out[0] < float(sw):
+                continue
+            sc, t, i = out
+            row = today.loc[t].to_dict()
+            why = f"swap: replaced by {c[1]} (score {cs:.2f} vs {sc:.2f}, margin {float(sw):.2f})"
+            led.at[i, "status"] = "closed"
+            led.at[i, "closed"] = day
+            led.at[i, "close_price"] = led.at[i, "last_price"]
+            led.at[i, "close_rating"] = row.get("quant_rating")
+            led.at[i, "close_reason"] = why
+            led.at[i, "review_reason"] = np.nan
+            events.append(_event(day, "SELL", led.loc[i], row, why))
+            open_t.discard(t)
+            open_idx.pop(t, None)
+            n_open -= 1
+            hs = led.at[i, "sector"] or ""
+            per_sector[hs] = per_sector.get(hs, 1) - 1
+            cool.add(t)
+            swap_pick = c
+            break
+
     tiers = rules.get("pick_tiers") or [["full", {}]]
     if not b.get("daily_pick", True):
         tiers = [["full", {}]]
-    opened, pick = [], None
-    for name, ov in tiers:
+    opened, pick = [], (("new", "full", swap_pick) if swap_pick else None)
+    for name, ov in ([] if (swap_pick or not buy_day) else tiers):
         tr = cfg({**{k: v for k, v in rules.items() if k != "buy"}, "buy": {**b, **ov}}) if ov else rules
         news = full_new if not ov else ranked(tr, held=False)
         for c in news:
@@ -359,7 +410,7 @@ def step(led, ev, today, prev, day, market, bench_close=float("nan"), rules=None
         events.append(e)
     # optional extra new buys (max_new_per_day > 1), full rules only
     for c in full_new:
-        if len(opened) >= b["max_new_per_day"] or (pick and pick[0] == "repeat"):
+        if not buy_day or len(opened) >= b["max_new_per_day"] or (pick and pick[0] == "repeat"):
             break
         if c[1] not in opened and room(c[2].get("sector") or ""):
             open_pos(c, "full")
@@ -368,7 +419,7 @@ def step(led, ev, today, prev, day, market, bench_close=float("nan"), rules=None
         if t in opened:
             continue
         sec = rd.get("sector") or ""
-        why_wait = ("portfolio full" if n_open >= b["max_open"] else f"sector limit ({sec})"
+        why_wait = ("next BUY day" if not buy_day else "portfolio full" if n_open >= b["max_open"] else f"sector limit ({sec})"
                     if per_sector.get(sec, 0) >= b["max_per_sector"] else "daily limit")
         waiting.append({"ticker": t, "name": rd.get("name", t), "sector": sec, "quant_score": rd.get("quant_score"),
                         "conviction": round(conv, 3), "price": _f(rd.get("price")), "waiting_for": why_wait,
@@ -378,6 +429,24 @@ def step(led, ev, today, prev, day, market, bench_close=float("nan"), rules=None
     if events:
         ev = pd.concat([ev, pd.DataFrame(events)[EVENT_COLS]], ignore_index=True)
     return led, ev
+
+
+def is_buy_day(day, ev, weekdays):
+    """NEW v2.10: may tonight issue a BUY? Always when weekdays is empty. Otherwise on those weekdays,
+    and also when there has been no BUY for 7 or more days (first night, or a holiday on the BUY day)."""
+    if not weekdays:
+        return True
+    d = pd.Timestamp(day)
+    if d.weekday() in {int(x) for x in weekdays}:
+        return True
+    if ev is None or not len(ev):
+        return True
+    past = pd.to_datetime(ev.loc[ev["action"] == "BUY", "date"], errors="coerce").dropna()
+    past = past[past < d]
+    return (not len(past)) or (d - past.max()).days >= 7
+
+
+WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
 def _fmt_ret(v):
@@ -602,6 +671,7 @@ def site_payload(market, out_root, days=90):
     s = summary(led)
     return {"asof": as_of, "disclaimer": DISCLAIMER,
             "rules": _rules_text(cfg()),
+            "buy_days": [WEEKDAY_NAMES[int(x)] for x in (cfg()["buy"].get("weekdays") or [])],   # NEW v2.10
             "open": [pos(p) for _, p in led[led["closed"].isna()].sort_values("opened", ascending=False).iterrows()],
             "closed": [pos(p) for _, p in led[led["closed"].notna()].sort_values("closed", ascending=False).iterrows()],
             "events": [{"d": e.date, "a": e.action, "t": e.ticker, "n": e["name"], "p": _clean(e.price),
@@ -638,8 +708,12 @@ def _rules_text(rules):
         buy.append(f"1-year volatility ≤ {b['max_vol_1y']:.0%}")
     if b.get("earnings_blackout_days"):
         buy.append(f"no earnings report in the next {b['earnings_blackout_days']} days")
+    wd = b.get("weekdays")
+    if wd:                                                        # NEW v2.10
+        buy.append("BUYs only on " + " / ".join(WEEKDAY_NAMES[int(x)] for x in wd)
+                   + " (a holiday is caught up on the next session); SELLs are still checked every night")
     if b.get("daily_pick", True):
-        buy.append("one BUY of the day, every night: the highest-conviction new stock that passes; if the list is "
+        buy.append(("one BUY on each BUY day:" if wd else "one BUY of the day, every night:") + " the highest-conviction new stock that passes; if the list is "
                    f"full ({b['max_open']} open, {b['max_per_sector']} per sector) or none qualifies, the best stock already "
                    "in the list is bought again (repeat)")
         rel = [n for n, ov in (rules.get("pick_tiers") or []) if ov]
@@ -658,6 +732,9 @@ def _rules_text(rules):
     if s.get("max_per_day") is not None:
         sell.append(f"at most {s['max_per_day']} sell per night: the worst one goes first (not rated → Strong Sell → "
                     "Sell, lowest score first); the others are flagged \"SELL queued\" and go on later nights")
+    if s.get("swap_margin") is not None:                          # NEW v2.9.2 (text added in v2.10)
+        sell.append(f"swap: when the list is full and a waiting stock scores at least {s['swap_margin']} more than the "
+                    f"weakest holding (held {s.get('swap_min_days') or 0}+ days), that holding is sold and the new stock bought")
     if s.get("vol_stop_k"):
         sell.append(f"price more than {s['vol_stop_k']}σ below its high since entry")
     review = []

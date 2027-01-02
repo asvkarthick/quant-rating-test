@@ -471,9 +471,12 @@
         " " + (bod.sc == null ? "" : bod.sc.toFixed(2)) + " · " + moneyS(bod.p, cur) + "</div>" +
         '<div class="sub">' + (bod.pk === "repeat" ? "" : "New pick: added to the open list. ") +
         (bod.tr && bod.tr !== "full" ? "Chosen with the " + esc(bod.tr) + " rules because no stock passed the full rules tonight. " : "") + esc(bod.why) + "</div></div>";
+      if (!bod && p.buy_days && p.buy_days.length)                          /* NEW v2.10: BUY days */
+        body += '<div class="sbod"><div class="sbod-h">No BUY tonight</div><div class="sub">BUYs are issued on ' + esc(p.buy_days.join(" / ")) +
+          ". SELLs are still checked every night.</div></div>";
       body += tonight.length ? '<table class="stab">' + evHead + tonight.map(evRow).join("") + "</table>" : '<p class="sub sgap">No new signals on ' + esc(fmtD(p.asof)) + ".</p>";
       if (p.next && p.next.length) {                                        /* NEW v2.7: next in line */
-        body += '<h4 class="snext">Also passed every buy filter, waiting (one BUY per night)</h4><table class="stab"><tr><th>#</th><th>Stock</th><th class="num">Score</th>' +
+        body += '<h4 class="snext">Also passed every buy filter, waiting (' + (p.buy_days && p.buy_days.length ? "one BUY per BUY day" : "one BUY per night") + ')</h4><table class="stab"><tr><th>#</th><th>Stock</th><th class="num">Score</th>' +
           '<th class="num">Conviction</th><th class="num">Price</th><th>Waiting for</th></tr>' + p.next.map(function (c, k) {
             return '<tr data-t="' + esc(c.t) + '"><td>' + (k + 1) + '</td><td><span class="tk">' + esc(c.t.replace(/\.NS$/, "")) + '</span><span class="nm">' + esc(c.n) + "</span></td>" +
               '<td class="num">' + (c.sc == null ? "–" : c.sc.toFixed(2)) + '</td><td class="num">' + (c.cv == null ? "–" : c.cv.toFixed(2)) + '</td><td class="num">' + moneyS(c.p, cur) +

@@ -1246,3 +1246,198 @@ def test_backtest_rule_overrides():
     assert r["buy"]["daily_pick"] is False and C.RECOMMEND["buy"]["max_open"] == 20      # config untouched
     with pytest.raises(KeyError):
         BT.apply_rule_overrides(RC.cfg(), ["buy.nope=1"])
+
+
+# ================================================================ NEW v2.9.1
+def test_yf_cache_dir_falls_back_to_a_writable_folder(tmp_path, monkeypatch):
+    from quantrating import data as D
+    monkeypatch.setenv("QR_YF_CACHE", "/dev/null/not-a-folder")          # unusable
+    monkeypatch.setattr(C, "CACHE_DIR", str(tmp_path / "repo-cache"))
+    assert D.yf_cache_dir() == str(tmp_path / "repo-cache" / "yfinance")
+    monkeypatch.setattr(C, "CACHE_DIR", "/dev/null/also-bad")
+    assert D.yf_cache_dir().startswith(__import__("tempfile").gettempdir())
+    monkeypatch.setenv("QR_YF_CACHE", str(tmp_path / "mine"))
+    assert D.yf_cache_dir() == str(tmp_path / "mine")
+
+
+def test_backtest_stops_with_clear_message_when_yahoo_fails(tmp_path, monkeypatch):
+    empty = {"adj": pd.DataFrame(), "close": pd.DataFrame(), "splits": pd.DataFrame()}
+    monkeypatch.setattr(BT, "load_prices_bt", lambda *a, **k: empty)
+    called = []
+    monkeypatch.setattr(PT, "load_sec_facts", lambda *a, **k: called.append(1) or {})
+    with pytest.raises(RuntimeError) as err:
+        BT.run_backtest("us", limit=10, out_dir=str(tmp_path / "us"), progress=False)
+    assert "unable to open database file" in str(err.value) and "QR_YF_CACHE" in str(err.value)
+    assert not called                                     # stopped before the slow SEC step
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.9.2: swap rule, costs on the top-N basket, SEC cache start date
+# ---------------------------------------------------------------------------
+def test_swap_weakest_for_clearly_better_stock():
+    rules = RC.cfg({"buy": {"max_open": 2, "max_new_per_day": 10, "max_per_sector": 10},
+                    "sell": {"swap_margin": 0.75, "swap_min_days": 0}})
+    led, ev = _open_all(["A", "B"], rules)
+    assert len(led) == 2
+    # A faded to Hold 3.2, C is a Strong Buy 4.9 waiting: swap A -> C (one SELL + one BUY)
+    d = _frame({"A": {"quant_rating": "Hold", "quant_score": 3.2}, "B": {"quant_score": 4.6}, "C": {"quant_score": 4.9}})
+    l2, e2 = RC.step(led, ev, d, d, "2026-12-02", "us", 101.0, rules, {})
+    t2 = e2[e2.date == "2026-12-02"]
+    assert list(t2[t2.action == "SELL"].ticker) == ["A"] and t2[t2.action == "SELL"].iloc[0].reason.startswith("swap: replaced by C")
+    assert list(t2[t2.action == "BUY"].ticker) == ["C"] and t2[t2.action == "BUY"].iloc[0].pick == "new"
+    assert set(l2[l2.closed.isna()].ticker) == {"B", "C"}
+    # margin not reached (4.9 - 4.6 < 0.75): no swap, repeat BUY instead
+    d3 = _frame({"B": {"quant_score": 4.6}, "C": {"quant_score": 4.7}, "D": {"quant_score": 4.9}})
+    l3, e3 = RC.step(l2, e2, d3, d3, "2026-12-03", "us", 101.0, rules, {})
+    t3 = e3[e3.date == "2026-12-03"]
+    assert (t3.action == "SELL").sum() == 0 and t3[t3.action == "BUY"].iloc[0].pick == "repeat"
+    # off by default, and swap_min_days protects new holdings
+    _, e4 = RC.step(led, ev, d, d, "2026-12-02", "us", 101.0,
+                    RC.cfg({"buy": {"max_open": 2, "max_new_per_day": 10, "max_per_sector": 10}}), {})
+    assert (e4[e4.date == "2026-12-02"].action == "SELL").sum() == 0
+    _, e5 = RC.step(led, ev, d, d, "2026-12-02", "us", 101.0,
+                    RC.cfg({"buy": {"max_open": 2, "max_new_per_day": 10, "max_per_sector": 10},
+                            "sell": {"swap_margin": 0.75, "swap_min_days": 28}}), {})
+    assert (e5[e5.date == "2026-12-02"].action == "SELL").sum() == 0
+
+
+def test_swap_respects_sell_limit_and_sector_cap():
+    rules = RC.cfg({"buy": {"max_open": 3, "max_new_per_day": 10, "max_per_sector": 10},
+                    "sell": {"swap_margin": 0.5, "swap_min_days": 0}})
+    led, ev = _open_all(["A", "B", "C"], rules)
+    # B is a Strong Sell tonight -> the one SELL of the night is B, so no swap; D takes B's slot
+    d = _frame({"A": {"quant_rating": "Hold", "quant_score": 3.0}, "B": {"quant_rating": "Strong Sell", "quant_score": 1.2},
+                "C": {"quant_score": 4.6}, "D": {"quant_score": 4.9}})
+    _, e2 = RC.step(led, ev, d, d, "2026-12-02", "us", 101.0, rules, {})
+    t2 = e2[e2.date == "2026-12-02"]
+    assert list(t2[t2.action == "SELL"].ticker) == ["B"] and list(t2[t2.action == "BUY"].ticker) == ["D"]
+    # sector cap: D (Energy) can only replace an Energy holding
+    r2 = RC.cfg({"buy": {"max_open": 3, "max_new_per_day": 10, "max_per_sector": 1},
+                 "sell": {"swap_margin": 0.5, "swap_min_days": 0}})
+    day = _frame({"A": {"sector": "Energy"}, "B": {"sector": "Utilities"}, "C": {"sector": "Materials"}})
+    l0, e0 = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), pd.DataFrame(columns=RC.EVENT_COLS), day, day,
+                     "2026-12-01", "us", 100.0, r2)
+    d2 = _frame({"A": {"sector": "Energy", "quant_score": 4.0, "quant_rating": "Buy"},
+                 "B": {"sector": "Utilities", "quant_score": 3.0, "quant_rating": "Hold"},
+                 "C": {"sector": "Materials", "quant_score": 4.6}, "D": {"sector": "Energy", "quant_score": 4.9}})
+    _, e3 = RC.step(l0, e0, d2, d2, "2026-12-02", "us", 101.0, r2, {})
+    t3 = e3[e3.date == "2026-12-02"]
+    assert list(t3[t3.action == "SELL"].ticker) == ["A"] and list(t3[t3.action == "BUY"].ticker) == ["D"]
+
+
+def test_basket_costs_and_turnover():
+    from quantrating import backtest as BT
+    idx = pd.bdate_range("2024-01-01", periods=15)
+    A = pd.DataFrame(100.0, index=idx, columns=["X", "Y", "Z"])          # flat prices: only costs move it
+    dates = [idx[0], idx[5], idx[10]]
+    fr = {dates[0]: ["X", "Y"], dates[1]: ["X", "Z"], dates[2]: ["X", "Z"]}
+    frames = {d: pd.DataFrame(index=fr[d]) for d in dates}
+    turn = []
+    r = BT.basket_returns(frames, A, dates, idx[-1], lambda f: list(f.index), cost_bps=10, turnover_out=turn)
+    assert turn == [0.5, 0.0]
+    assert r.sum() == pytest.approx(-(0.001 + 2 * 0.001 * 0.5))
+    assert BT.basket_returns(frames, A, dates, idx[-1], lambda f: list(f.index)).sum() == pytest.approx(0.0)
+
+
+def test_sec_cache_redownloads_for_an_earlier_start(tmp_path, monkeypatch):
+    from quantrating import pit as P
+    monkeypatch.setattr(P, "cik_map", lambda *a, **k: {"AAA": 1})
+    calls = []
+    monkeypatch.setattr(P, "_sec_get", lambda url, ua: calls.append(url) or {"facts": {}})
+    monkeypatch.setattr(P, "parse_companyfacts", lambda js: [{"c": "rev", "end": "2012-12-31", "val": 1, "filed": "2013-02-01"}])
+    P.load_sec_facts(["AAA"], str(tmp_path), "2015-01-01", ua="t t@x", pause=0)
+    P.load_sec_facts(["AAA"], str(tmp_path), "2016-01-01", ua="t t@x", pause=0)   # later start: cache is fine
+    assert len(calls) == 1
+    P.load_sec_facts(["AAA"], str(tmp_path), "2010-01-01", ua="t t@x", pause=0)   # earlier start: download again
+    assert len(calls) == 2
+
+
+def test_compare_experiments_pass_rules(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cmpx", os.path.join(os.path.dirname(__file__), "..", "scripts", "compare_experiments.py"))
+    cm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cm)
+    idx = pd.bdate_range("2022-01-03", periods=756)
+    rng = np.random.default_rng(3)
+    b = rng.normal(0.0004, 0.01, len(idx))
+    for name, extra in (("E0", -0.0002), ("E4", 0.0003)):
+        r = b + extra + rng.normal(0, 0.003, len(idx))
+        eq = pd.DataFrame({"signals": np.cumprod(1 + r), "top": np.cumprod(1 + b + 0.0001), "all": np.cumprod(1 + b),
+                           "index": np.cumprod(1 + b), "n_positions": 20}, index=idx)
+        d = tmp_path / "is" / name / "us"
+        d.mkdir(parents=True)
+        eq.index.name = "date"
+        eq.to_csv(d / "equity.csv")
+        json.dump({"start": "2022-01-03", "end": str(idx[-1].date()), "freq": "weekly", "version": "2.9.2", "top_n": 20,
+                   "rule_overrides": [], "trades": {}, "stats": {"top": {"turnover": 0.1}}}, open(d / "summary.json", "w"))
+    cm.main([str(tmp_path), "--offline"])
+    df = pd.read_csv(tmp_path / "comparison.csv")
+    e4 = df[df.variant == "E4"].iloc[0]
+    e0 = df[df.variant == "E0"].iloc[0]
+    assert e4.excess_cagr > 0.05 and bool(e4.pass_beat_spy) and bool(e4.pass_ir) and bool(e4.confirmed)
+    assert e0.excess_cagr < 0 and not bool(e0.confirmed)
+    assert "Top 20 weekly (E0)" in set(df.variant) and "SPY" in set(df.variant)
+    assert (tmp_path / "comparison.html").exists()
+
+
+def test_parse_weights():
+    from quantrating import backtest as BT
+    w = BT.parse_weights("momentum=0.5,value=0")
+    assert w["value"] == 0 and abs(sum(w.values()) - 1) < 1e-9 and w["momentum"] > w["revisions"]
+    assert BT.parse_weights("") is None
+    with pytest.raises(KeyError):
+        BT.parse_weights("quality=1")
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.10: BUY days (weekly buying) and the slot-weighted account
+# ---------------------------------------------------------------------------
+def test_is_buy_day_weekdays_and_holiday_catch_up():
+    ev = pd.DataFrame({"date": ["2026-12-04"], "action": ["BUY"]})           # a Friday
+    assert RC.is_buy_day("2026-12-07", ev, None)                            # no rule: every night
+    assert not RC.is_buy_day("2026-12-07", ev, [4])                          # Monday
+    assert RC.is_buy_day("2026-12-11", ev, [4])                              # Friday
+    assert RC.is_buy_day("2026-12-08", pd.DataFrame(columns=["date", "action"]), [4])   # first night
+    hol = pd.DataFrame({"date": ["2026-03-27"], "action": ["BUY"]})         # Fri; 2026-04-03 is Good Friday
+    assert not RC.is_buy_day("2026-04-02", hol, [4])                         # Thursday, 6 days later
+    assert RC.is_buy_day("2026-04-06", hol, [4])                             # Monday after the holiday: caught up
+
+
+def test_weekly_buy_day_in_step():
+    rules = RC.cfg({"buy": {"weekdays": [4], "max_per_sector": 10}})
+    e0 = pd.DataFrame(columns=RC.EVENT_COLS)
+    d = _frame({"A": {}, "B": {"quant_score": 4.8}})
+    led, ev = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), e0, d, d, "2026-12-04", "us", 100.0, rules)   # Fri
+    assert list(ev.action) == ["BUY"]
+    cand = []
+    l2, e2 = RC.step(led, ev, d, d, "2026-12-07", "us", 100.0, rules, {}, candidates_out=cand)           # Mon
+    assert (e2.date == "2026-12-07").sum() == 0 and cand and cand[0]["waiting_for"] == "next BUY day"
+    # SELLs still happen on a non-BUY day
+    s = _frame({"B": {"quant_rating": "Strong Sell", "quant_score": 1.2}, "A": {}})
+    l3, e3 = RC.step(l2, e2, s, s, "2026-12-08", "us", 100.0, rules, {})
+    t3 = e3[e3.date == "2026-12-08"]
+    assert list(t3.action) == ["SELL"]
+    l4, e4 = RC.step(l3, e3, d, d, "2026-12-11", "us", 100.0, rules, {})                               # Fri
+    assert list(e4[e4.date == "2026-12-11"].action) == ["BUY"]
+    txt = " ".join(RC._rules_text(rules)["buy"])
+    assert "BUYs only on Friday" in txt
+
+
+def test_slot_weighted_portfolio_keeps_cash():
+    from quantrating import backtest as BT
+    idx = pd.bdate_range("2024-01-01", periods=6)
+    A = pd.DataFrame({"X": [100, 110, 121, 121, 121, 121.0]}, index=idx)
+    led = pd.DataFrame([{"ticker": "X", "opened": str(idx[0].date()), "closed": np.nan}])
+    eq, _ = BT.signal_portfolio(led, A, idx[0], idx[-1], 0)
+    sl, _ = BT.signal_portfolio(led, A, idx[0], idx[-1], 0, slots=4)
+    assert eq.iloc[0] == pytest.approx(0.10) and sl.iloc[0] == pytest.approx(0.025)
+
+
+def test_not_rated_row_two_nights_sells():                                   # FIX v2.10
+    led, ev = _open_all(["A", "B"])
+    nr = _frame({"A": {"quant_rating": "Not Rated", "quant_score": np.nan}, "B": {}})
+    l2, e2 = RC.step(led, ev, nr, _frame({"A": {}, "B": {}}), "2026-12-02", "us", 100.0, RC.cfg(), {})
+    assert (e2[e2.date == "2026-12-02"].action == "SELL").sum() == 0           # one night: REVIEW only
+    l3, e3 = RC.step(l2, e2, nr, nr, "2026-12-03", "us", 100.0, RC.cfg(), {})
+    t3 = e3[e3.date == "2026-12-03"]
+    assert list(t3[t3.action == "SELL"].ticker) == ["A"]

@@ -297,7 +297,8 @@ def cmd_backtest(a):                                                   # NEW v2.
                             limit=a.limit, cost_bps=a.cost_bps, surprises=not a.no_surprises,
                             use_sec=not a.no_sec, out_dir=(os.path.join(a.out, m) if a.out else None),
                             max_age_days=a.max_age, save_history=not a.no_history,
-                            rule_overrides=a.rule)
+                            rule_overrides=a.rule, top_n=a.top_n, cache_dir=a.cache_dir,
+                            weights=BT.parse_weights(a.weights))
         print(BT.format_summary(s) + "\n")
 
 
@@ -437,6 +438,10 @@ def main(argv=None):
                     help="change a signal rule for this run, e.g. buy.max_open=40 or "
                          "sell.confirm_days.Sell=1 (repeatable; see config.RECOMMEND)")
     bt.add_argument("--out", help="output folder (default backtest/)")
+    bt.add_argument("--top-n", type=int, help=f"NEW v2.9.2: size of the top-N-by-score basket (default {C.BACKTEST['top_n']})")
+    bt.add_argument("--cache-dir", help="NEW v2.9.2: download cache (default .cache/backtest)")
+    bt.add_argument("--weights", help="NEW v2.9.2: factor weights for this run, e.g. momentum=0.35,value=0.05 "
+                                      "(others keep their default; scaled to sum to 1)")
     bt.set_defaults(func=cmd_backtest)
 
     u = sub.add_parser("universe", help="refresh a universe file")

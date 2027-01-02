@@ -171,7 +171,10 @@ def load_sec_facts(tickers, cache_dir, since, ua=None, max_age_days=7, pause=0.1
         if not cik:
             continue
         p = os.path.join(cache_dir, "sec", f"{t}.json.gz")
-        if os.path.exists(p) and time.time() - os.path.getmtime(p) < max_age_days * 86400:
+        ps = p[:-len(".json.gz")] + ".since"             # NEW v2.9.2: the trim date of the cached file
+        cached_since = open(ps).read().strip() if os.path.exists(ps) else "9999-99-99"   # unknown (pre-v2.9.2): re-download
+        if (os.path.exists(p) and time.time() - os.path.getmtime(p) < max_age_days * 86400
+                and cached_since <= str(since)):        # an earlier start needs older filings: download again
             with gzip.open(p, "rt") as f:
                 out[t] = json.load(f)
             continue
@@ -183,6 +186,8 @@ def load_sec_facts(tickers, cache_dir, since, ua=None, max_age_days=7, pause=0.1
         facts = _trim_facts(parse_companyfacts(js), since)
         with gzip.open(p, "wt") as f:
             json.dump(facts, f, separators=(",", ":"))
+        with open(ps, "w") as f:
+            f.write(str(since))
         out[t] = facts
         if fetched % log_every == 0:
             log(f"  SEC company facts: {i + 1}/{len(tickers)}")
@@ -237,7 +242,8 @@ def facts_from_frames(frames, lag_q, lag_a):
 
 
 def load_yf_facts(tickers, cache_dir, lag_q, lag_a, max_age_days=7, workers=4):
-    import yfinance as yf
+    from .data import yf_module          # CHANGED v2.9.1: writable cache
+    yf = yf_module()
     from concurrent.futures import ThreadPoolExecutor
     d = os.path.join(cache_dir, "yfst")
     os.makedirs(d, exist_ok=True)

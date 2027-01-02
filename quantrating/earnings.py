@@ -322,7 +322,8 @@ def consensus(rec):
 # ---------------------------------------------------------------------------
 def fetch_earnings(ticker, quarters=8, today=None):
     """Raw earnings data for one ticker from Yahoo (two to three requests)."""
-    import yfinance as yf
+    from .data import yf_module          # CHANGED v2.9.1: writable cache
+    yf = yf_module()
     market = market_of(ticker)
     today = pd.Timestamp(today or date.today()).normalize()
     t = yf.Ticker(ticker)

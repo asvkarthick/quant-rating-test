@@ -177,7 +177,8 @@ def expected_move(price, sigma, days):
 
 def implied_vol_30d(ticker):
     """US only (optional, `charts --iv`): average at-the-money IV of the expiry nearest 30 days."""
-    import yfinance as yf
+    from .data import yf_module          # CHANGED v2.9.1: writable cache
+    yf = yf_module()
     t = yf.Ticker(ticker)
     exps = t.options
     if not exps:

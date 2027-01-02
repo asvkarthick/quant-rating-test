@@ -27,6 +27,63 @@ from . import config as C
 def log(msg):
     print(msg, file=sys.stderr, flush=True)
 
+# ---------------------------------------------------------------------------
+# NEW v2.9.1: a writable cache folder for yfinance's own SQLite caches
+# ---------------------------------------------------------------------------
+_YF = None
+
+
+def _sqlite_ok(folder):
+    import sqlite3
+    try:
+        os.makedirs(folder, exist_ok=True)
+        con = sqlite3.connect(os.path.join(folder, "probe.db"))
+        con.execute("CREATE TABLE IF NOT EXISTS t (x INTEGER)")
+        con.execute("INSERT INTO t VALUES (1)")
+        con.commit()
+        con.close()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def yf_cache_dir():
+    """yfinance keeps time-zone and cookie caches in SQLite files, by default under
+    ~/.cache/py-yfinance. On machines where that folder is read-only, over quota or on a
+    network filesystem, every download fails with "unable to open database file". Use
+    $QR_YF_CACHE, else <repo>/.cache/yfinance, else a folder in the system temp directory -
+    the first one where SQLite actually works."""
+    import getpass
+    import tempfile
+    cands = [os.environ.get("QR_YF_CACHE"), os.path.join(C.CACHE_DIR, "yfinance")]
+    try:
+        user = getpass.getuser()
+    except Exception:  # noqa: BLE001
+        user = "user"
+    cands.append(os.path.join(tempfile.gettempdir(), f"qr-yfinance-{user}"))
+    for c in cands:
+        if c and _sqlite_ok(c):
+            return c
+    return None
+
+
+def yf_module():
+    """import yfinance with its cache pointed at a writable folder (once per process)."""
+    global _YF
+    import yfinance as yf
+    if _YF is None:
+        d = yf_cache_dir()
+        if d:
+            try:
+                yf.set_tz_cache_location(d)
+            except Exception as e:  # noqa: BLE001
+                log(f"  yfinance cache: could not use {d} ({e})")
+        else:
+            log("  yfinance cache: no writable folder found - set QR_YF_CACHE to a local folder")
+        _YF = d or ""
+    return yf
+
+
 
 def fnum(x):
     try:
@@ -130,7 +187,7 @@ def build_universe(market, source="index", out=None, per_industry=25):
                 rows.append((r["Symbol"].strip() + ".NS", r["Company Name"].strip(),
                              C.NSE_INDUSTRY_MAP.get(r["Industry"].strip(), r["Industry"].strip())))
     elif source == "yahoo":
-        import yfinance as yf
+        yf = yf_module()                     # CHANGED v2.9.1: writable cache
         for key, sector in C.YAHOO_SECTOR_MAP.items():
             try:
                 inds = yf.Sector(key).industries
@@ -189,7 +246,7 @@ def _stmt_row(df, names):
 
 def fetch_fundamentals(ticker, light=False):
     """Everything except prices for one ticker."""
-    import yfinance as yf
+    yf = yf_module()                     # CHANGED v2.9.1: writable cache
     t = yf.Ticker(ticker)
     rec = {"ticker": ticker, "fetched": datetime.now().isoformat(timespec="seconds"),
            "schema": C.CACHE_SCHEMA}                                    # NEW v2.2
@@ -259,7 +316,7 @@ def load_fundamentals(tickers, max_age_days=1.0, workers=4, pause=0.25, light=Fa
 
 def load_prices(tickers, period="2y", chunk=100):
     """Adjusted closes for many tickers via batched yf.download -> {ticker: Series}."""
-    import yfinance as yf
+    yf = yf_module()                     # CHANGED v2.9.1: writable cache
     out = {}
     for i in range(0, len(tickers), chunk):
         part = tickers[i:i + chunk]
@@ -322,7 +379,7 @@ def fetch_market(tickers, benchmark, max_age_days=1.0, light=False, workers=4):
 
 def fetch_etf_fundamentals(ticker):
     """NEW: ETF info, expense ratio and top holdings via yfinance."""
-    import yfinance as yf
+    yf = yf_module()                     # CHANGED v2.9.1: writable cache
     t = yf.Ticker(ticker)
     info = t.info or {}
     rec = {"ticker": ticker, "fetched": datetime.now().isoformat(timespec="seconds"),
