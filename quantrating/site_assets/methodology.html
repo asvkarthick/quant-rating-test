@@ -56,7 +56,17 @@ score     = 3 + 2 × tanh(0.78 × z-score of composite)     (always between 1 an
 </table>
 <p>The ETF score uses the same mapping (3 + 2·tanh(0.78·z)) and the same rating bands as stocks. Factors without data (e.g. holdings of a gold ETF) are left out and the weights re-spread. There is no weakest-link cap for ETFs.</p>
 
-<h2>6. Caveats</h2>
+<h2>6. Support, resistance and moving averages (display only)</h2>
+<p>Shown on each stock's page (key statistics and the <b>MA</b> / <b>S/R</b> chart buttons). They don't change the quant rating or the signals.</p>
+<ul>
+<li><b>Pivots:</b> a day is a pivot high if its high is the highest of the 5 sessions before and after it, and a pivot low if its low is the lowest of them.</li>
+<li><b>Zones:</b> pivot highs and lows within 1.5% of each other are merged into one price zone; its <i>touches</i> are the pivots in it. Old resistance can become support and the other way round, so both kinds count.</li>
+<li><b>50-day / 200-day support</b> = the highest zone below today's close within the last 50 / 200 sessions (or the 50 / 200-day low if there is none). <b>Resistance</b> = the lowest zone above the close (or the 50 / 200-day high; none at a new high).</li>
+<li><b>50-day and 200-day averages:</b> simple averages of the close, with the price's distance from each. <b>Golden cross</b>: the 50-day average is above the 200-day; <b>death cross</b>: below, with the date of the last cross.</li>
+</ul>
+<p>Support and resistance describe where the price turned before; they are not forecasts and prices often move through them.</p>
+
+<h2>7. Caveats</h2>
 <ul>
 <li>Yahoo Finance data can be missing, delayed or wrong, and yfinance is an unofficial library.</li>
 <li>The weights are judgment-based and not backtested. Grades depend on the universe they are measured against.</li>

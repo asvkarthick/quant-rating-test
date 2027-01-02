@@ -584,7 +584,7 @@
 
   /* ---------- NEW v2.2: price chart + key statistics ---------- */
   var RANGES = ["1D", "5D", "1M", "6M", "YTD", "1Y", "5Y", "All"];
-  var CH = {p: null, range: "1D", bb: false};                          /* bb: NEW v2.8 */
+  var CH = {p: null, range: "1D", bb: false, ma: true, sr: true};      /* bb: NEW v2.8 · ma, sr: NEW v2.12 */
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function safeName(t) { return t.replace(/[^A-Za-z0-9.\-]/g, "_"); }      /* = charts.safe_name() */
   function fmtD(s) { var p = s.split("-"); return MON[+p[1] - 1] + " " + (+p[2] || "") + (p[0] ? ", " + p[0] : ""); }
@@ -650,6 +650,19 @@
     var W = Math.max(320, box.clientWidth || 580), H = 250, L = 6, R = 64, T = 12, B = 22;
     var bb = (CH.bb && s.all) ? bollinger(s.all, s.st, 20, 2) : null;                       /* NEW v2.8 */
     var ext = bb ? bb.up.concat(bb.lo).filter(function (v) { return v != null; }) : [];
+    /* NEW v2.12: 50 / 200-day moving averages and support / resistance */
+    var ma = (CH.ma && s.all) ? {m50: smaLine(s.all, s.st, 50), m200: smaLine(s.all, s.st, 200)} : null;
+    var lastPx = s.y[n - 1], lvl = [];
+    if (CH.sr && s.all && p.lv && p.lv.sr) {
+      [["50", "#b8860b"], ["200", "#1f5fa8"]].forEach(function (w) {
+        var e = p.lv.sr[w[0]]; if (!e) return;
+        if (e.s && e.s.v) lvl.push({v: e.s.v, lab: "S" + w[0], col: w[1], dash: "6 4", t: e.s.t});
+        if (e.r && e.r.v) lvl.push({v: e.r.v, lab: "R" + w[0], col: w[1], dash: "2 3", t: e.r.t});
+      });
+      lvl = lvl.filter(function (x) { return Math.abs(x.v / lastPx - 1) <= 0.3; });   /* keep the chart readable */
+    }
+    if (ma) ext = ext.concat(ma.m50, ma.m200).filter(function (v) { return v != null; });
+    ext = ext.concat(lvl.map(function (x) { return x.v; }));
     var lo = Math.min.apply(null, s.y.concat([s.base], ext)), hi = Math.max.apply(null, s.y.concat([s.base], ext));
     var padv = (hi - lo) * 0.06 || hi * 0.01 || 1; lo -= padv; hi += padv;
     var X = function (i) { return L + (W - L - R) * (n < 2 ? 0 : i / (n - 1)); };
@@ -695,6 +708,22 @@
         '<path d="' + pth(bb.lo) + '" fill="none" stroke="#6b4fb3" stroke-width="1" stroke-dasharray="4 3"/>' +
         '<path d="' + pth(bb.mid) + '" fill="none" stroke="#6b4fb3" stroke-opacity=".6" stroke-width="1"/>';
     }
+    var lvsvg = "";                                                    /* NEW v2.12 */
+    if (ma) {
+      var pth2 = function (arr) { var d = "", on = false; arr.forEach(function (v, i) { if (v == null) { on = false; return; } d += (on ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); on = true; }); return d; };
+      lvsvg += '<path d="' + pth2(ma.m50) + '" fill="none" stroke="#b8860b" stroke-width="1.3" stroke-opacity=".9"/>' +
+               '<path d="' + pth2(ma.m200) + '" fill="none" stroke="#1f5fa8" stroke-width="1.3" stroke-opacity=".9"/>';
+    }
+    var used = {l: [], r: []};                                          /* 50-day labels left, 200-day right */
+    lvl.forEach(function (x) {
+      var y = Y(x.v), side = x.lab.slice(1) === "50" ? "l" : "r", ty = y - 3;
+      used[side].forEach(function (u) { if (Math.abs(u - ty) < 12) ty = u - 12; });
+      used[side].push(ty);
+      lvsvg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="' + x.col + '" stroke-width="1.2" stroke-dasharray="' + x.dash + '"/>' +
+        '<text x="' + (side === "l" ? L + 4 : W - R - 4) + '" y="' + ty.toFixed(1) + '" text-anchor="' + (side === "l" ? "start" : "end") +
+        '" font-size="10" font-weight="700" fill="' + x.col + '" paint-order="stroke" stroke="#fffdf7" stroke-width="3">' +
+        x.lab + " " + fmtNum(x.v, 2) + "</text>";
+    });
     var canBB = !!s.all;
     var btns = RANGES.map(function (rg) {
       var dis = ((rg === "1D" || rg === "5D") && !hasIntra) || (rg === "All" && !hasAll);
@@ -703,13 +732,15 @@
     box.innerHTML =
       '<div class="ch-top"><div><span class="ch-px">' + s.cur + fmtNum(lastV, 2) + '</span> <span class="' + (up ? "up" : "down") + '">' +
       (chg >= 0 ? "+" : "") + fmtNum(chg, 2) + " (" + (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%)</span> <span class=\"sub\">" + CH.range + " · " + esc(s.last) + "</span></div>" +
-      '<div class="ch-rg">' + btns + (canBB ? '<button data-bb="1" class="bbt' + (CH.bb ? " on" : "") + '" title="Bollinger bands: 20-day average ± 2 standard deviations">BB</button>' : "") + "</div></div>" +
+      '<div class="ch-rg">' + btns + (canBB ? '<button data-bb="1" class="bbt' + (CH.bb ? " on" : "") + '" title="Bollinger bands: 20-day average ± 2 standard deviations">BB</button>' +
+        '<button data-ma="1" class="bbt' + (CH.ma ? " on" : "") + '" title="50-day (gold) and 200-day (blue) moving averages">MA</button>' +
+        (p.lv ? '<button data-sr="1" class="bbt' + (CH.sr ? " on" : "") + '" title="50-day and 200-day support (dashed) and resistance (dotted)">S/R</button>' : "") : "") + "</div></div>" +
       '<svg id="psvg" viewBox="0 0 ' + W + " " + H + '" width="100%" height="' + H + '">' +
       '<defs><clipPath id="cUp"><rect x="0" y="0" width="' + W + '" height="' + yb + '"/></clipPath>' +
       '<clipPath id="cDn"><rect x="0" y="' + yb + '" width="' + W + '" height="' + (H - yb) + '"/></clipPath>' +
       '<linearGradient id="gUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b8a5a" stop-opacity=".35"/><stop offset="1" stop-color="#0b8a5a" stop-opacity=".04"/></linearGradient>' +
       '<linearGradient id="gDn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d33a2c" stop-opacity=".35"/><stop offset="1" stop-color="#d33a2c" stop-opacity=".04"/></linearGradient></defs>' +
-      grid + xl + bbsvg +
+      grid + xl + bbsvg + lvsvg +
       '<path d="' + area + '" fill="url(#gUp)" clip-path="url(#cUp)"/><path d="' + area + '" fill="url(#gDn)" clip-path="url(#cDn)"/>' +
       '<path d="' + line + '" fill="none" stroke="#0b8a5a" stroke-width="1.6" clip-path="url(#cUp)"/>' +
       '<path d="' + line + '" fill="none" stroke="#d33a2c" stroke-width="1.6" clip-path="url(#cDn)"/>' +
@@ -725,11 +756,16 @@
       '<div class="ch-foot sub">Dashed line: ' + esc(s.baseLbl) + " " + s.cur + fmtNum(s.base, 2) +
       (CH.range === "1D" || CH.range === "5D" ? " · 5-minute prices, exchange time" : CH.range === "All" ? " · monthly closes" : " · daily closes") +
       (emk ? ' · <b style="color:#0b8a5a">E</b> earnings beat, <b style="color:#d33a2c">E</b> miss' : "") +      /* NEW v2.5 */
-      (bb ? ' · <span style="color:#6b4fb3">Bollinger 20, 2σ</span>' + (bb.pb == null ? "" : " (%B " + bb.pb.toFixed(2) + ")") : "") + "</div>";   /* NEW v2.8 */
+      (bb ? ' · <span style="color:#6b4fb3">Bollinger 20, 2σ</span>' + (bb.pb == null ? "" : " (%B " + bb.pb.toFixed(2) + ")") : "") +   /* NEW v2.8 */
+      (ma ? ' · <span style="color:#b8860b">50-day</span> / <span style="color:#1f5fa8">200-day</span> average' : "") +                    /* NEW v2.12 */
+      (lvl.length ? " · S support (dashed), R resistance (dotted)" : "") + "</div>";
     Array.prototype.forEach.call(box.querySelectorAll(".ch-rg button"), function (b) {
       b.onclick = function () {
         if (b.disabled) return;
-        if (b.dataset.bb) CH.bb = !CH.bb; else CH.range = b.dataset.rg;                    /* NEW v2.8 */
+        if (b.dataset.bb) CH.bb = !CH.bb;                                                  /* NEW v2.8 */
+        else if (b.dataset.ma) CH.ma = !CH.ma;                                             /* NEW v2.12 */
+        else if (b.dataset.sr) CH.sr = !CH.sr;
+        else CH.range = b.dataset.rg;
         drawChart();
       };
     });
@@ -746,6 +782,16 @@
     }
     hz.addEventListener("mousemove", move); hz.addEventListener("touchmove", move, {passive: true});
     hz.addEventListener("mouseleave", function () { $("hov").style.display = "none"; });
+  }
+
+  /* NEW v2.12: n-day simple moving average of closes c, for the points c[start..] (null while < n closes) */
+  function smaLine(c, start, n) {
+    var out = [], sm = 0;
+    for (var i = 0; i < c.length; i++) {
+      sm += c[i]; if (i >= n) sm -= c[i - n];
+      if (i >= start) out.push(i >= n - 1 ? sm / n : null);
+    }
+    return out;
   }
 
   /* NEW v2.8: Bollinger bands for closes c[start..]: mid = n-day mean, bands = mid ± k·σ (population) */

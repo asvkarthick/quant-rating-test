@@ -220,3 +220,6 @@ tbody tr:hover,.stab tr[data-t]:hover,.ht tr.go:hover{background:#fcf3d9}
 .foot{color:var(--muted)}
 .swash{margin:16px 12px 6px;padding:10px 12px;border:1px solid #e6cf8a;border-radius:10px;background:#fffaf0}
 .swash h4{margin:2px 0 8px;color:var(--gold-ink)}
+/* NEW v2.12: chart toggles (BB · MA · S/R) in gold */
+.ch-rg button.bbt{border:1px solid var(--line)}
+.ch-rg button.bbt.on{background:var(--metal);color:#2a1f0d;border-color:#b8860b}

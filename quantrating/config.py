@@ -284,6 +284,9 @@ RESEARCH = {
     "min_stocks": 20,                   # skip dates with fewer stocks
 }
 
+# NEW v2.12: 50-day and 200-day support / resistance (display only, see levels.py)
+LEVELS = {"windows": [50, 200], "pivot_k": 5, "cluster_pct": 0.015}
+
 # NEW v2.8: Bollinger bands (display only): N-day moving average +/- K standard deviations
 BOLLINGER = {"n": 20, "k": 2.0, "squeeze_pct": 10, "lookback": 126}
 

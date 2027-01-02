@@ -356,7 +356,8 @@ def test_build_charts_offline(tmp_path):
     p = json.loads(js.split("=", 2)[2].rstrip(";\n"))
     assert {"daily", "monthly", "intraday", "stats", "divs"} <= set(p)
     assert p["asof"] == "2026-12-11" and p["cur"] == "INR"
-    assert [s["h"] for s in p["stats"]] == ["Trading", "Volatility", "Valuation", "Dividends", "Analysts"]  # v2.4
+    assert [s["h"] for s in p["stats"]] == ["Trading", "Volatility", "Support & resistance", "Valuation", "Dividends", "Analysts"]  # v2.12
+    assert p["lv"]["sr"]["50"]["s"]["v"] and p["lv"]["ma"]["sma50"]                                                 # v2.12
     assert p["intraday"]["days"][-1]["m"][0] == 555                # 09:15 IST
     etf_files = list((tmp_path / "charts" / "in").glob("*BEES*.js"))
     assert etf_files, "ETF chart files are written too"
@@ -1523,3 +1524,59 @@ def test_wash_sale_share_classes_and_no_add_at_loss():
     assert (e1[e1.date == "2026-12-02"].action == "BUY").sum() == 0           # no "buy more" of a loser
     _, e2 = RC.step(l0, e0, down, down, "2026-12-02", "us", 100.0, RC.cfg({"buy": {"max_open": 1}}), {})
     assert e2[e2.date == "2026-12-02"].iloc[0].pick == "repeat"               # default: repeat allowed
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.12: 50 / 200-day support, resistance and moving averages
+# ---------------------------------------------------------------------------
+def _ohlc(close):
+    idx = pd.bdate_range("2025-01-01", periods=len(close))
+    c = pd.Series(close, index=idx, dtype=float)
+    return pd.DataFrame({"Open": c, "High": c * 1.002, "Low": c * 0.998, "Close": c})
+
+
+def test_pivots_and_zones():
+    from quantrating import levels as LV
+    c = [10, 11, 12, 13, 14, 15, 14, 13, 12, 11, 10, 11, 12, 13, 14, 15.1, 14, 13, 12, 11, 10]
+    d = _ohlc(c)
+    ph, pl = LV.pivots(d["High"], d["Low"], k=5)
+    assert [round(p, 2) for _, p in ph] == [15.03, 15.13] and len(pl) == 1 and round(pl[0][1], 2) == 9.98
+    z = LV.zones(ph + pl, tol=0.015)
+    top = max(z, key=lambda x: x["level"])
+    assert top["touches"] == 2 and abs(top["level"] - 15.08) < 0.01      # two highs merged into one zone
+
+
+def test_support_resistance_windows():
+    from quantrating import levels as LV
+    wave = [100 + 8 * np.sin(i / 6) for i in range(260)]                  # swings between ~92 and ~108
+    d = _ohlc(wave[:-1] + [101.0])
+    r = LV.support_resistance(d, 200)
+    assert r["support"]["level"] < 101 < r["resistance"]["level"]
+    assert r["support"]["kind"] == "zone" and r["support"]["touches"] >= 2 and 91 < r["support"]["level"] < 93
+    assert 107 < r["resistance"]["level"] < 109 and r["resistance"]["dist"] > 0
+    up = _ohlc(list(np.linspace(50, 100, 120)))                           # straight up: new highs
+    u = LV.support_resistance(up, 50)
+    assert u["resistance"] is None and u["support"]["kind"] in ("low", "zone")
+    assert LV.support_resistance(_ohlc([1, 2, 3]), 50) is None
+
+
+def test_moving_averages_and_cross():
+    from quantrating import levels as LV
+    c = pd.Series(list(np.linspace(100, 60, 200)) + list(np.linspace(60, 120, 120)),
+                  index=pd.bdate_range("2025-01-01", periods=320))
+    m = LV.moving_averages(c)
+    assert abs(m["sma50"] - c.tail(50).mean()) < 1e-9 and m["px_vs_sma200"] > 0
+    assert m["cross"]["kind"] == "golden" and m["cross"]["since"] > "2025-10-01"
+    p = LV.to_payload(LV.levels(_ohlc(list(c))))
+    assert set(p["sr"]) == {"50", "200"} and p["ma"]["sma200"] and p["cross"]["kind"] == "golden"
+
+
+def test_levels_rows_in_key_stats():
+    from quantrating import charts as CHR
+    d = _ohlc([100 + 8 * np.sin(i / 6) for i in range(260)])
+    rows, payload = CHR.levels_section(d, "$")
+    labels = [r[0] for r in rows]
+    for lab in ("50-day support", "50-day resistance", "200-day support", "200-day resistance",
+                "50-day average", "200-day average", "50 / 200-day trend"):
+        assert lab in labels
+    assert payload["sr"]["200"]["s"]["v"] < payload["sr"]["200"]["r"]["v"]

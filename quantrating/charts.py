@@ -367,6 +367,39 @@ def volatility_section(daily, info, nightly, cur, kind, iv=float("nan")):
 # ---------------------------------------------------------------------------
 # Synthetic data (offline demo / tests)
 # ---------------------------------------------------------------------------
+def levels_section(daily, cur):
+    """NEW v2.12: 'Support & resistance' rows for the key-statistics card, plus the chart payload."""
+    from . import levels as LV
+    lv = LV.levels(daily)
+    rows = []
+    for w in ("50", "200"):
+        r = lv["sr"].get(w)
+        if not r:
+            continue
+        s_, x = r["support"], r["resistance"]
+
+        def one(v, is_sup):
+            if not v:
+                return f"none: at a new {w}-day high"
+            tag = (f"{v['touches']} touch" + ("es" if v["touches"] > 1 else "")) if v["kind"] == "zone" else \
+                  (f"{w}-day low" if is_sup else f"{w}-day high")
+            return f"{_money(v['level'], cur)} ({v['dist'] * 100:+.1f}%, {tag})"
+        rows.append([f"{w}-day support", one(s_, True)])
+        rows.append([f"{w}-day resistance", one(x, False)])
+        rows.append([f"{w}-day range", f"{_money(r['low'], cur)} – {_money(r['high'], cur)}"
+                     + ("" if r["n"] >= int(w) else f" ({r['n']} sessions)")])
+    ma = lv["ma"]
+    for n in (50, 200):
+        v = ma.get(f"sma{n}")
+        if v == v:
+            rows.append([f"{n}-day average", f"{_money(v, cur)} (price {ma[f'px_vs_sma{n}'] * 100:+.1f}%)"])
+    cr = ma.get("cross")
+    if cr:
+        when = f" since {pd.Timestamp(cr['since']).strftime('%b %d, %Y')}" if cr.get("since") else ""
+        rows.append(["50 / 200-day trend", ("Golden cross" if cr["kind"] == "golden" else "Death cross") + when])
+    return rows, LV.to_payload(lv)
+
+
 def synthetic_frames(ticker, last_price, tz, as_of=None, years=5):
     r = np.random.default_rng(zlib.crc32(("chart" + ticker).encode()))
     end = pd.Timestamp(as_of or date.today())
@@ -526,6 +559,13 @@ def build_charts(market, out_dir, offline=False, limit=None, out_root=None, as_o
         vol_rows, vol_meta = volatility_section(d, info, nightly, cur, "etf" if is_etf else "stock", iv_val)
         stats = compute_stats("etf" if is_etf else "stock", info, d, intra.get(t), divs, cur, extra)
         stats.insert(1, {"h": "Volatility", "rows": vol_rows})
+        lv_rows, lv_payload = [], None                                  # NEW v2.12: support & resistance
+        try:
+            lv_rows, lv_payload = levels_section(d, cur)
+        except Exception as ex:  # noqa: BLE001
+            log(f"[charts:{market}] {t}: support/resistance failed ({ex})")
+        if lv_rows:
+            stats.insert(2, {"h": "Support & resistance", "rows": lv_rows})
         earn = None                                                     # NEW v2.5
         if not is_etf and t in earn_raw:
             info_e = info if not offline else {**info, **EA.synthetic_info_fields(t, as_of or d.index[-1])}
@@ -550,6 +590,7 @@ def build_charts(market, out_dir, offline=False, limit=None, out_root=None, as_o
             "stats": stats,
             "vol": vol_meta,                                            # NEW v2.4
             "earn": earn,                                               # NEW v2.5
+            "lv": lv_payload,                                           # NEW v2.12
         }
         with open(os.path.join(od, safe_name(t) + ".js"), "w") as f:
             f.write("window.QR_CHART=window.QR_CHART||{};window.QR_CHART[%s]=" % json.dumps(t))
