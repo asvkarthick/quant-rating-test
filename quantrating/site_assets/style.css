@@ -174,3 +174,49 @@ th.gh,td.gc{text-align:center;padding-left:4px;padding-right:4px}
 .rbc i{position:absolute;top:3px;height:10px;border-radius:2px}.rbc i.pos{background:#2f8f5b}.rbc i.neg{background:#b3261e}
 .rbars td.num{width:70px;text-align:right}
 .btlink{margin:8px 0 12px;background:#f4f8fd}.btlink a{font-weight:700}
+
+/* ==========================================================================
+   NEW v2.11: gold theme. Champagne page, espresso header with a metallic gold
+   brand, gold accents, tabs, buttons and hairlines. Rating colours unchanged.
+   ========================================================================== */
+:root{
+  --gold:#c9a227;--gold-hi:#f3dc8a;--gold-lo:#8c6a12;--gold-ink:#6e5210;
+  --ink:#1f1a10;--muted:#6f6550;--line:#eadfbf;--bg:#fbf7ec;--card:#fffdf7;--accent:#a67c00;
+  --metal:linear-gradient(135deg,#8c6a12 0%,#d4af37 28%,#f7e7a1 50%,#d4af37 72%,#8c6a12 100%);
+}
+body{background:radial-gradient(1200px 500px at 50% -200px,#f7ecc9 0%,rgba(251,247,236,0) 70%),var(--bg)}
+a{color:var(--gold-ink)}
+.top{background:linear-gradient(180deg,#1c150a 0%,#2a1f0d 100%);border-bottom:2px solid transparent;
+     border-image:var(--metal) 1;box-shadow:0 4px 18px rgba(60,40,0,.25)}
+.brand{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.6px}
+.brand span{color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text;font-weight:900}
+.markets button{border-color:#6b5420;color:#f1e3b5}
+.markets button.on{background:var(--metal);border-color:#d4af37;color:#2a1f0d}
+.links a{color:#f1e3b5}.links a:hover{color:#fff}
+.hero h1{background:linear-gradient(90deg,#6e5210,#b8860b 40%,#6e5210);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{border-bottom-color:var(--line)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--gold)}
+.tabs button:hover{color:var(--gold-ink)}
+.kinds{border-color:var(--line);background:var(--card)}
+.kinds button.on{background:var(--metal);color:#2a1f0d}
+.filters input,.filters select,.more button{border-color:var(--line);background:var(--card)}
+.filters input:focus,.filters select:focus{outline:2px solid var(--gold-hi);border-color:var(--gold)}
+.tablewrap,.pchart,.qhist,.swrap,.doc,.skpi,.kcard,.rcard,.fcard{background:var(--card);border-color:var(--line);
+     box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 6px 18px rgba(120,90,10,.07)}
+th{background:#f8f0d8;color:var(--gold-ink)}
+.stab th{color:var(--gold-ink);border-bottom-color:var(--line)}
+tbody tr:hover,.stab tr[data-t]:hover,.ht tr.go:hover{background:#fcf3d9}
+.pbar i{background:var(--metal)}
+.svtabs button{border-color:var(--line);background:var(--card)}
+.svtabs button.on{background:var(--metal);border-color:#b8860b;color:#2a1f0d;font-weight:700}
+.sigwarn,.capnote{background:#fff6dc;border-color:#ecd28a;color:#5e4708}
+.sbod{border-color:#e2c46a;background:linear-gradient(135deg,#fffaf0,#fbefc9)}
+.sbod-h{color:var(--gold-ink);text-transform:uppercase;letter-spacing:.5px}
+.skpi b{color:var(--gold-ink)}
+.ch-rg button.on{background:#f6e7b8;color:var(--gold-ink)}
+.doc h2{border-bottom-color:var(--gold)}
+.doc pre{background:#1c150a;color:#f1e3b5}
+.drawer{background:var(--card)}
+.foot{color:var(--muted)}
+.swash{margin:16px 12px 6px;padding:10px 12px;border:1px solid #e6cf8a;border-radius:10px;background:#fffaf0}
+.swash h4{margin:2px 0 8px;color:var(--gold-ink)}

@@ -298,7 +298,7 @@ def cmd_backtest(a):                                                   # NEW v2.
                             use_sec=not a.no_sec, out_dir=(os.path.join(a.out, m) if a.out else None),
                             max_age_days=a.max_age, save_history=not a.no_history,
                             rule_overrides=a.rule, top_n=a.top_n, cache_dir=a.cache_dir,
-                            weights=BT.parse_weights(a.weights))
+                            weights=BT.parse_weights(a.weights), price_max_age_days=a.price_max_age)
         print(BT.format_summary(s) + "\n")
 
 
@@ -434,6 +434,9 @@ def main(argv=None):
     bt.add_argument("--no-surprises", action="store_true", help="skip the EPS surprise history")
     bt.add_argument("--no-history", action="store_true", help="do not save the rating of every date")
     bt.add_argument("--max-age", type=float, default=C.BACKTEST["max_age_days"], help="reuse cached downloads (days)")
+    bt.add_argument("--price-max-age", type=float, default=1.0,
+                    help="NEW v2.11: reuse cached prices up to N days (default 1; use e.g. 365 to freeze the data "
+                         "so that runs compared with each other see identical prices)")
     bt.add_argument("--rule", action="append", metavar="KEY=VALUE",
                     help="change a signal rule for this run, e.g. buy.max_open=40 or "
                          "sell.confirm_days.Sell=1 (repeatable; see config.RECOMMEND)")

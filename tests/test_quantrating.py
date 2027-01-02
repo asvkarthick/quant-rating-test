@@ -752,11 +752,12 @@ def test_signal_scenario_buy_review_sell_cooldown():
     assert picks[3] == ("AAA", "repeat", "full") and picks[4] == ("CCC", "repeat", "full")
     assert len(led) == 5                                                      # repeats open nothing
     aaa = led[led.ticker == "AAA"].iloc[0]
-    assert aaa.close_reason == "rating Strong Sell" and aaa.open_price == 100 and aaa.close_price == 95
+    assert aaa.close_reason.startswith("rating Strong Sell") and aaa.open_price == 100 and aaa.close_price == 95
+    assert "wash-sale window" in aaa.close_reason                             # NEW v2.11: loss sale noted
     assert aaa.bench_return == pytest.approx(5040 / 5000 - 1)
     q = ev[(ev.ticker == "BBB") & (ev.action == "REVIEW")].iloc[0]
     assert "waiting for confirmation" in q.reason                             # plain Sell needs 2 nights
-    assert led.set_index("ticker").at["BBB", "close_reason"] == "rating Sell 2 nights"
+    assert led.set_index("ticker").at["BBB", "close_reason"].startswith("rating Sell 2 nights")
     assert "DDD" not in set(led.ticker)                                       # momentum D
 
 
@@ -1441,3 +1442,84 @@ def test_not_rated_row_two_nights_sells():                                   # F
     l3, e3 = RC.step(l2, e2, nr, nr, "2026-12-03", "us", 100.0, RC.cfg(), {})
     t3 = e3[e3.date == "2026-12-03"]
     assert list(t3[t3.action == "SELL"].ticker) == ["A"]
+
+
+# ---------------------------------------------------------------------------
+# NEW v2.11: rank buffer and wash sale
+# ---------------------------------------------------------------------------
+def _universe(scores, **extra):
+    """Frame with the given scores (all Strong Buy) plus filler names to rank against."""
+    rows = {t: {"quant_score": s_, **extra.get(t, {})} for t, s_ in scores.items()}
+    return _frame(rows)
+
+
+def test_score_ranks():
+    f = _universe({"A": 4.9, "B": 4.5, "C": 4.9, "D": 3.0})
+    r = RC.score_ranks(f)
+    assert r["A"] == 1 and r["C"] == 1 and r["B"] == 3 and r["D"] == 4
+    assert RC.score_ranks(None) == {}
+
+
+def test_rank_buffer_exit_needs_two_nights_and_rank_entry():
+    rules = RC.cfg({"buy": {"max_new_per_day": 10, "max_per_sector": 10},
+                    "sell": {"rank_exit": 3, "rank_exit_nights": 2, "max_per_day": 3}})
+    led, ev = _open_all(["A"], rules)
+    # A drops to rank 5 (still Strong Buy): night 1 keeps it, night 2 sells it
+    d1 = _universe({"A": 4.55, "B": 4.9, "C": 4.8, "D": 4.7, "E": 4.6})
+    prev = _universe({"A": 4.95, "B": 4.9})
+    l2, e2 = RC.step(led, ev, d1, prev, "2026-12-02", "us", 100.0, rules, {})
+    assert (e2[e2.date == "2026-12-02"].action == "SELL").sum() == 0
+    l3, e3 = RC.step(l2, e2, d1, d1, "2026-12-03", "us", 100.0, rules, {})
+    s3 = e3[(e3.date == "2026-12-03") & (e3.action == "SELL")]
+    assert list(s3.ticker) == ["A"] and s3.iloc[0].reason.startswith("rank buffer: rank 5 > 3")
+    # entry: with rank_entry=2 only B or C (ranks 1-2) can be a new BUY, never D or E
+    r2 = RC.cfg({"buy": {"max_new_per_day": 10, "max_per_sector": 10, "rank_entry": 2}})
+    l4, e4 = RC.step(pd.DataFrame(columns=RC.LEDGER_COLS), pd.DataFrame(columns=RC.EVENT_COLS), d1, d1,
+                     "2026-12-01", "us", 100.0, r2)
+    assert set(e4[e4.action == "BUY"].ticker) == {"B", "C"}
+    txt = " ".join(RC._rules_text(RC.cfg({"sell": {"rank_exit": 40}, "buy": {"rank_entry": 20}}))["sell"]
+                   + RC._rules_text(RC.cfg({"sell": {"rank_exit": 40}, "buy": {"rank_entry": 20}}))["buy"])
+    assert "rank buffer" in txt and "top 20" in txt
+
+
+def test_wash_sale_blocks_rebuy_after_loss_only_in_us():
+    rules = RC.cfg({"buy": {"cooldown_days": 0, "max_per_sector": 10}})
+    led, ev = _open_all(["A"], rules)                                       # bought at 10
+    loss = _frame({"A": {"quant_rating": "Strong Sell", "quant_score": 1.2, "price": 8.0}})
+    l2, e2 = RC.step(led, ev, loss, loss, "2026-12-02", "us", 100.0, rules, {})
+    sell = e2[e2.action == "SELL"].iloc[0]
+    assert "no re-buy until 2027-01-02" in sell.reason                      # 30 days + 1
+    back = _frame({"A": {"price": 8.5}})
+    cand = []
+    l3, e3 = RC.step(l2, e2, back, back, "2026-12-20", "us", 100.0, rules, {}, candidates_out=cand)
+    assert "A" not in set(l3[l3.closed.isna()].ticker)                       # blocked inside 30 days
+    assert any(c["ticker"] == "A" and c["waiting_for"].startswith("wash-sale window until 2027-01-02") for c in cand)
+    l4, e4 = RC.step(l2, e2, back, back, "2027-01-02", "us", 100.0, rules, {})
+    assert "A" in set(l4[l4.closed.isna()].ticker)                           # clear on day 31
+    # India: no wash-sale rule
+    li, ei = _open_all(["A"], rules)
+    li["market"] = "in"
+    l5, e5 = RC.step(li, ei, loss, loss, "2026-12-02", "in", 100.0, rules, {})
+    assert "wash-sale" not in e5[e5.action == "SELL"].iloc[0].reason
+    l6, _ = RC.step(l5, e5, back, back, "2026-12-20", "in", 100.0, rules, {})
+    assert "A" in set(l6[l6.closed.isna()].ticker)
+    # a gain sale does not block
+    gain = _frame({"A": {"quant_rating": "Strong Sell", "quant_score": 1.2, "price": 12.0}})
+    l7, e7 = RC.step(led, ev, gain, gain, "2026-12-02", "us", 100.0, rules, {})
+    assert "wash-sale" not in e7[e7.action == "SELL"].iloc[0].reason
+    assert RC.wash_sale_window(l7, "2026-12-10", "us", rules["buy"]) == {}
+
+
+def test_wash_sale_share_classes_and_no_add_at_loss():
+    b = RC.cfg()["buy"]
+    led = pd.DataFrame([{**{k: np.nan for k in RC.LEDGER_COLS}, "ticker": "GOOGL", "open_price": 100.0,
+                         "close_price": 90.0, "closed": "2026-12-01", "opened": "2026-11-01"}])
+    w = RC.wash_sale_window(led, "2026-12-15", "us", b)
+    assert set(w) == {"GOOG", "GOOGL"} and w["GOOG"]["via"] == "GOOGL" and w["GOOG"]["clear_on"] == "2027-01-01"
+    rules = RC.cfg({"buy": {"max_open": 1, "wash_sale_no_add_at_loss": True}})
+    l0, e0 = _open_all(["A"], rules)
+    down = _frame({"A": {"price": 9.0}})
+    _, e1 = RC.step(l0, e0, down, down, "2026-12-02", "us", 100.0, rules, {})
+    assert (e1[e1.date == "2026-12-02"].action == "BUY").sum() == 0           # no "buy more" of a loser
+    _, e2 = RC.step(l0, e0, down, down, "2026-12-02", "us", 100.0, RC.cfg({"buy": {"max_open": 1}}), {})
+    assert e2[e2.date == "2026-12-02"].iloc[0].pick == "repeat"               # default: repeat allowed

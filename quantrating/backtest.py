@@ -499,7 +499,7 @@ def forward_rows(frames, A, B, dates, h):
 def run_backtest(market="us", years=None, start=None, end=None, freq=None, offline=False, limit=None,
                  cost_bps=None, surprises=None, use_sec=True, out_dir=None, cache_dir=None,
                  max_age_days=None, rules=None, save_history=True, progress=True, synthetic_premium=0.10,
-                 rule_overrides=None, top_n=None, weights=None):
+                 rule_overrides=None, top_n=None, weights=None, price_max_age_days=1):
     B_ = C.BACKTEST
     top_n = int(top_n or B_["top_n"])                         # NEW v2.9.2
     years = years or B_["years"]
@@ -544,13 +544,13 @@ def run_backtest(market="us", years=None, start=None, end=None, freq=None, offli
         fallback_shares = None
     else:
         px = load_prices_bt(tickers + [bench], str(fetch_start), str((end + pd.Timedelta(days=1)).date()),
-                            cache_dir, max_age_days=1)
+                            cache_dir, max_age_days=price_max_age_days)
         n_px = px["adj"].shape[1]
         if n_px < 0.5 * len(tickers):                       # NEW v2.9.1: stop before the slow steps
             raise RuntimeError(f"prices for only {n_px}/{len(tickers) + 1} tickers. " + YAHOO_HELP)
         if bench not in px["adj"].columns:                  # NEW v2.9.1: one retry for the index alone
             log(f"  {bench}: retrying the benchmark download")
-            b = load_prices_bt([bench], str(fetch_start), str((end + pd.Timedelta(days=1)).date()), cache_dir, max_age_days=1)
+            b = load_prices_bt([bench], str(fetch_start), str((end + pd.Timedelta(days=1)).date()), cache_dir, max_age_days=price_max_age_days)
             for k in px:
                 if bench in b[k].columns:
                     px[k][bench] = b[k][bench].reindex(px[k].index)

@@ -228,6 +228,16 @@ RECOMMEND = {
         # NEW v2.10: BUY days. None = a BUY every night (today). [4] = Fridays only (Mon=0 ... Fri=4).
         # A missed BUY day (holiday) is caught up on the next session. SELLs are still checked nightly.
         "weekdays": None,
+        # NEW v2.11: rank buffer, entry side. None = no rank limit. 20 = a new BUY must rank in the
+        # top 20 by quant score among all rated names tonight (on top of the rating filters).
+        "rank_entry": None,
+        # NEW v2.11: wash sale (US tax rule: a loss is disallowed if substantially identical stock is
+        # bought within 30 days before or after the loss sale). After a SELL at a loss, no new BUY of
+        # that stock (or its other share class) for wash_sale_days calendar days. 0 = off.
+        "wash_sale_days": 30,
+        "wash_sale_markets": ["us"],      # India has no wash-sale rule
+        "wash_sale_groups": [["GOOG", "GOOGL"], ["BRK-A", "BRK-B"], ["FOX", "FOXA"], ["NWS", "NWSA"]],
+        "wash_sale_no_add_at_loss": False,   # True: no repeat BUY (= "add more") of a holding below its entry price
     },
     "sell": {
         "ratings": ["Sell", "Strong Sell"],
@@ -243,6 +253,11 @@ RECOMMEND = {
         "swap_margin": None,              # e.g. 0.75; None = off (the v2.7-v2.9.1 behaviour)
         "swap_min_days": 28,              # calendar days a holding is kept before it can be swapped out
         "swap_candidates": 5,             # look at the N best waiting stocks
+        # NEW v2.11: rank buffer, exit side. None = off. 40 = SELL a holding whose score rank has been
+        # worse than 40 for rank_exit_nights nights in a row. Enter high (rank_entry), leave only when it
+        # has clearly dropped: winners stay, faded stocks go, and turnover stays low.
+        "rank_exit": None,
+        "rank_exit_nights": 2,            # 1 or 2 (tonight and the previous night)
     },
     # NEW v2.7: the BUY of the day. Tier by tier, the best NEW stock with room in the list is bought;
     # if none, the best stock ALREADY in the list that passes the same tier is bought again (repeat).

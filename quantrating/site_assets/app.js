@@ -245,8 +245,8 @@
     var last = pts[pts.length - 1];
     return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" width="100%">' + bands +
       [1, 2, 3, 4, 5].map(function (v) { return '<text x="4" y="' + (y(v) + 4) + '" font-size="10" fill="#5d6b78">' + v + "</text>"; }).join("") +
-      '<path d="' + path + '" fill="none" stroke="#0b6e4f" stroke-width="2"/>' +
-      '<circle cx="' + x(last[0]) + '" cy="' + y(last[1]) + '" r="3.5" fill="#0b6e4f"/>' +
+      '<path d="' + path + '" fill="none" stroke="#b8860b" stroke-width="2"/>' +
+      '<circle cx="' + x(last[0]) + '" cy="' + y(last[1]) + '" r="3.5" fill="#b8860b"/>' +
       '<text x="' + P + '" y="' + (H - 6) + '" font-size="10" fill="#5d6b78">' + esc(dates[0]) + "</text>" +
       '<text x="' + (W - P) + '" y="' + (H - 6) + '" font-size="10" fill="#5d6b78" text-anchor="end">' + esc(dates[dates.length - 1]) + "</text></svg>";
   }
@@ -482,6 +482,13 @@
               '<td class="num">' + (c.sc == null ? "–" : c.sc.toFixed(2)) + '</td><td class="num">' + (c.cv == null ? "–" : c.cv.toFixed(2)) + '</td><td class="num">' + moneyS(c.p, cur) +
               "</td><td>" + esc(c.w) + "</td></tr>";
           }).join("") + "</table>";
+      }
+      if (p.wash_sale && p.wash_sale.on && p.wash_sale.items.length) {       /* NEW v2.11: wash-sale window */
+        body += '<div class="swash"><h4>Wash-sale window · no re-buy for ' + p.wash_sale.days + ' days after a loss sale</h4><table class="stab"><tr><th>Stock</th><th>Sold</th>' +
+          '<th class="num">Loss</th><th>Can be bought again from</th></tr>' + p.wash_sale.items.map(function (w) {
+            return '<tr data-t="' + esc(w.t) + '"><td><span class="tk">' + esc(w.t) + "</span>" + (w.via !== w.t ? '<span class="nm">other share class of ' + esc(w.via) + "</span>" : "") +
+              "</td><td>" + esc(fmtD(w.sold)) + '</td><td class="num">' + pctS(w.loss) + "</td><td><b>" + esc(fmtD(w.clear)) + "</b></td></tr>";
+          }).join("") + '</table><p class="sub">US rule: a loss is disallowed if the same (or a substantially identical) stock is bought within 30 days before or after the sale. Not tax advice.</p></div>';
       }
     }
     else if (SIGV === "events") body = '<table class="stab">' + evHead + p.events.map(evRow).join("") + "</table>";
