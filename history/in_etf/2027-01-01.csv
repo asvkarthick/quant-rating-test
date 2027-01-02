@@ -1,0 +1,8 @@
+ticker,quant_score,quant_rating,momentum_grade,expenses_grade,dividends_grade,risk_grade,liquidity_grade,holdings_grade,vol_1y
+NIFTYBEES.NS,4.6,Strong Buy,C+,NA,C+,A,A-,A+,0.1379349643860178
+JUNIORBEES.NS,3.67,Buy,C-,NA,C+,A,C-,B+,0.17000908322767166
+BANKBEES.NS,4.37,Buy,A+,NA,C+,B,B,C+,0.17915934425736152
+PSUBNKBEES.NS,3.38,Hold,A-,NA,C+,C-,D+,NA,0.24635926211794545
+ITBEES.NS,1.8,Sell,B,NA,C+,D,C+,F,0.27148893993896744
+MON100.NS,1.37,Strong Sell,F,NA,C+,C+,F,C-,0.23997455830847392
+GOLDBEES.NS,1.87,Sell,D+,NA,C+,D,A+,NA,0.3255283829281281
