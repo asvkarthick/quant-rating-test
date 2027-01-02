@@ -1,25 +1,24 @@
 ticker,name,sector,quant_score,conviction,price,waiting_for,reason,date
-PVRINOX.NS,PVR INOX Ltd.,Communication Services,4.84,5.202,1607.5,daily limit,Strong Buy 4.84 2 nights · momentum A+ · vol 33% (27th pct) Normal · earnings in 34d,2027-01-01
-ACE.NS,Action Construction Equipment Ltd.,Industrials,4.83,5.141,1359.0,daily limit,Strong Buy 4.83 2 nights · momentum A · vol 35% (33th pct) Calm,2027-01-01
-ACMESOLAR.NS,ACME Solar Holdings Ltd.,Utilities,4.9,5.079,409.35,daily limit,Strong Buy 4.90 2 nights · momentum A · vol 39% (58th pct) Calm,2027-01-01
-SHYAMMETL.NS,Shyam Metalics and Energy Ltd.,Industrials,4.7,5.072,1243.6,daily limit,Strong Buy 4.70 2 nights · momentum B+ · vol 29% (8th pct) Calm,2027-01-01
-PRIVISCL.NS,Privi Speciality Chemicals Ltd.,Materials,4.76,4.999,4109.7002,daily limit,Strong Buy 4.76 2 nights · momentum A- · vol 32% (42th pct) Normal,2027-01-01
-BAJAJ-AUTO.NS,Bajaj Auto Ltd.,Consumer Discretionary,4.7,4.986,10840.0,daily limit,Strong Buy 4.70 2 nights · momentum B- · vol 26% (7th pct) Normal · earnings in 27d,2027-01-01
-IGIL.NS,International Gemological Institute Ltd.,Industrials,4.8,4.975,457.85,daily limit,Strong Buy 4.80 2 nights · momentum A- · vol 39% (50th pct) Normal,2027-01-01
-PHOENIXLTD.NS,Phoenix Mills Ltd.,Real Estate,4.63,4.972,2414.5,daily limit,Strong Buy 4.63 2 nights · momentum A+ · vol 29% (31th pct) Normal · earnings in 27d,2027-01-01
-ENRIN.NS,Siemens Energy India Ltd.,Industrials,4.82,4.964,3318.0,daily limit,Strong Buy 4.82 2 nights · momentum A- · vol 40% (57th pct) Calm,2027-01-01
-HAL.NS,Hindustan Aeronautics Ltd.,Industrials,4.54,4.943,5433.0,daily limit,Strong Buy 4.54 2 nights · momentum A- · vol 29% (5th pct) Normal · earnings in 41d,2027-01-01
-KPIL.NS,Kalpataru Projects International Ltd.,Industrials,4.62,4.928,1275.9,daily limit,Strong Buy 4.62 2 nights · momentum B · vol 29% (7th pct) Calm · earnings in 41d,2027-01-01
-ITCHOTELS.NS,ITC Hotels Ltd.,Consumer Discretionary,4.69,4.895,201.05,daily limit,Strong Buy 4.69 2 nights · momentum B · vol 31% (33th pct) Calm,2027-01-01
-RKFORGE.NS,Ramkrishna Forgings Ltd.,Consumer Discretionary,4.76,4.884,915.15,daily limit,Strong Buy 4.76 2 nights · momentum A+ · vol 40% (73th pct) Normal,2027-01-01
-BSE.NS,BSE Ltd.,Financials,4.82,4.881,4149.8999,daily limit,Strong Buy 4.82 2 nights · momentum A- · vol 38% (74th pct) Elevated,2027-01-01
-LTTS.NS,L&T Technology Services Ltd.,Information Technology,4.72,4.832,4390.5,daily limit,Strong Buy 4.72 2 nights · momentum A- · vol 38% (64th pct) Normal · earnings in 18d,2027-01-01
-NUVOCO.NS,Nuvoco Vistas Corporation Ltd.,Materials,4.71,4.824,335.4,daily limit,Strong Buy 4.71 2 nights · momentum B+ · vol 36% (54th pct) Elevated,2027-01-01
-INOXINDIA.NS,INOX India Ltd.,Industrials,4.66,4.774,2658.8,daily limit,Strong Buy 4.66 2 nights · momentum A+ · vol 46% (76th pct) Elevated,2027-01-01
-BHEL.NS,Bharat Heavy Electricals Ltd.,Industrials,4.59,4.765,443.25,daily limit,Strong Buy 4.59 2 nights · momentum A- · vol 39% (49th pct) Normal · earnings in 18d,2027-01-01
-VIJAYA.NS,Vijaya Diagnostic Centre Ltd.,Health Care,4.71,4.722,1595.1,daily limit,Strong Buy 4.71 2 nights · momentum B · vol 33% (64th pct) Normal,2027-01-01
-SOLARINDS.NS,Solar Industries India Ltd.,Materials,4.62,4.721,20250.0,daily limit,Strong Buy 4.62 2 nights · momentum A- · vol 37% (65th pct) Calm · earnings in 33d,2027-01-01
-HINDZINC.NS,Hindustan Zinc Ltd.,Materials,4.71,4.691,527.5,daily limit,Strong Buy 4.71 2 nights · momentum B · vol 38% (72th pct) Calm · earnings in 28d,2027-01-01
-ZENTEC.NS,Zen Technologies Ltd.,Industrials,4.54,4.644,1827.8,daily limit,Strong Buy 4.54 2 nights · momentum B+ · vol 40% (55th pct) Normal,2027-01-01
-LLOYDSME.NS,Lloyds Metals And Energy Ltd.,Materials,4.68,4.637,1490.6,daily limit,Strong Buy 4.68 2 nights · momentum B- · vol 38% (68th pct) Elevated,2027-01-01
-RADICO.NS,Radico Khaitan Ltd,Consumer Staples,4.6,4.612,4350.0,daily limit,Strong Buy 4.60 2 nights · momentum B · vol 34% (71th pct) Normal · earnings in 20d,2027-01-01
+PVRINOX.NS,PVR INOX Ltd.,Communication Services,4.83,5.188,1607.6,daily limit,Strong Buy 4.83 2 nights · momentum A+ · vol 33% (27th pct) Normal · earnings in 34d,2027-01-01
+ACE.NS,Action Construction Equipment Ltd.,Industrials,4.83,5.14,1335.1,daily limit,Strong Buy 4.83 2 nights · momentum A · vol 35% (33th pct) Calm,2027-01-01
+ACMESOLAR.NS,ACME Solar Holdings Ltd.,Utilities,4.9,5.055,404.85,daily limit,Strong Buy 4.90 2 nights · momentum A · vol 39% (63th pct) Calm,2027-01-01
+SHYAMMETL.NS,Shyam Metalics and Energy Ltd.,Industrials,4.66,5.004,1185.9,daily limit,Strong Buy 4.66 2 nights · momentum B+ · vol 30% (8th pct) Normal,2027-01-01
+PRIVISCL.NS,Privi Speciality Chemicals Ltd.,Materials,4.76,4.998,4063.5,daily limit,Strong Buy 4.76 2 nights · momentum A- · vol 32% (42th pct) Normal,2027-01-01
+IGIL.NS,International Gemological Institute Ltd.,Industrials,4.8,4.984,471.7,daily limit,Strong Buy 4.80 2 nights · momentum A- · vol 39% (49th pct) Normal,2027-01-01
+BAJAJ-AUTO.NS,Bajaj Auto Ltd.,Consumer Discretionary,4.7,4.982,10845.0,daily limit,Strong Buy 4.70 2 nights · momentum B- · vol 26% (7th pct) Normal · earnings in 27d,2027-01-01
+PHOENIXLTD.NS,Phoenix Mills Ltd.,Real Estate,4.64,4.982,2392.0,daily limit,Strong Buy 4.64 2 nights · momentum A+ · vol 29% (31th pct) Normal · earnings in 27d,2027-01-01
+ENRIN.NS,Siemens Energy India Ltd.,Industrials,4.82,4.964,3326.7,daily limit,Strong Buy 4.82 2 nights · momentum A- · vol 40% (57th pct) Calm,2027-01-01
+HAL.NS,Hindustan Aeronautics Ltd.,Industrials,4.54,4.944,5380.5,daily limit,Strong Buy 4.54 2 nights · momentum A- · vol 29% (5th pct) Normal · earnings in 41d,2027-01-01
+ITCHOTELS.NS,ITC Hotels Ltd.,Consumer Discretionary,4.7,4.908,203.69,daily limit,Strong Buy 4.70 2 nights · momentum B+ · vol 31% (34th pct) Calm,2027-01-01
+KPIL.NS,Kalpataru Projects International Ltd.,Industrials,4.6,4.902,1251.1,daily limit,Strong Buy 4.60 2 nights · momentum B · vol 29% (6th pct) Calm · earnings in 41d,2027-01-01
+BSE.NS,BSE Ltd.,Financials,4.83,4.9,4170.0,daily limit,Strong Buy 4.83 2 nights · momentum A- · vol 38% (73th pct) Normal,2027-01-01
+RKFORGE.NS,Ramkrishna Forgings Ltd.,Consumer Discretionary,4.76,4.884,939.15,daily limit,Strong Buy 4.76 2 nights · momentum A+ · vol 40% (73th pct) Normal,2027-01-01
+NUVOCO.NS,Nuvoco Vistas Corporation Ltd.,Materials,4.74,4.877,337.85,daily limit,Strong Buy 4.74 2 nights · momentum B+ · vol 36% (54th pct) Normal,2027-01-01
+LTTS.NS,L&T Technology Services Ltd.,Information Technology,4.72,4.852,4415.7998,daily limit,Strong Buy 4.72 2 nights · momentum A- · vol 38% (60th pct) Normal · earnings in 18d,2027-01-01
+INOXINDIA.NS,INOX India Ltd.,Industrials,4.66,4.774,2569.7,daily limit,Strong Buy 4.66 2 nights · momentum A+ · vol 46% (76th pct) Elevated,2027-01-01
+SOLARINDS.NS,Solar Industries India Ltd.,Materials,4.63,4.757,20400.0,daily limit,Strong Buy 4.63 2 nights · momentum A- · vol 37% (60th pct) Calm · earnings in 33d,2027-01-01
+BHEL.NS,Bharat Heavy Electricals Ltd.,Industrials,4.58,4.749,430.0,daily limit,Strong Buy 4.58 2 nights · momentum A- · vol 39% (50th pct) Normal · earnings in 18d,2027-01-01
+HINDZINC.NS,Hindustan Zinc Ltd.,Materials,4.72,4.714,527.0,daily limit,Strong Buy 4.72 2 nights · momentum B · vol 38% (70th pct) Calm · earnings in 28d,2027-01-01
+VIJAYA.NS,Vijaya Diagnostic Centre Ltd.,Health Care,4.7,4.705,1579.1,daily limit,Strong Buy 4.70 2 nights · momentum B- · vol 33% (64th pct) Normal,2027-01-01
+ZENTEC.NS,Zen Technologies Ltd.,Industrials,4.55,4.653,1827.6,daily limit,Strong Buy 4.55 2 nights · momentum B+ · vol 40% (56th pct) Normal,2027-01-01
+RADICO.NS,Radico Khaitan Ltd,Consumer Staples,4.57,4.565,4310.0,daily limit,Strong Buy 4.57 2 nights · momentum B · vol 34% (71th pct) Normal · earnings in 20d,2027-01-01
