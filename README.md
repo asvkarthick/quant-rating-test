@@ -57,6 +57,25 @@ python -m http.server -d site 8000                       # http://localhost:8000
 
 With no network, add `--offline` to `rate`, `nightly` or `charts` to use synthetic data. `examples/make_demo_history.py` adds months of synthetic history for a demo; never run it in your real repo. A demo site built that way is in `examples/demo-site/index.html`. Delete `history/` and `outputs/` before a real run so demo data is never published.
 
+## Decide the signal rules (v2.10.1)
+
+```bash
+EXTRA_ARGS="--offline --limit 40 --years 1" SIZES="10 20" MARGINS=0.75 MINDAYS=28 PERIODS=is \
+  OUT=/tmp/dec JOBS=2 bash scripts/decide.sh all             # smoke test (synthetic)
+JOBS=4 nohup bash scripts/decide.sh all > decide.log 2>&1 &   # the real decision (~2 h with 4 jobs)
+python scripts/decision_report.py decision                   # decision/decision.html
+```
+
+## BUY cadence (v2.10)
+
+```bash
+EXTRA_ARGS="--offline --limit 40 --years 1" OUT=/tmp/cad bash scripts/run_cadence.sh   # smoke test
+nohup bash scripts/run_cadence.sh > cadence.log 2>&1 &          # today's rules, 5 years, ~1 h
+SET=e4 bash scripts/run_cadence.sh                              # 40 open + swap
+PERIODS=oos SET="today e4" bash scripts/run_cadence.sh          # 2017-2021
+python scripts/cadence_report.py cadence                        # verdict again; cadence/cadence_report.html
+```
+
 ## Commands
 
 | Command | Purpose |
